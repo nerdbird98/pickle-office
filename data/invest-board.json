@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-28T13:02:00+09:00",
+  "updatedAt": "2026-11-28T21:20:00+09:00",
   "events": {
     "title": "이벤트 응모 현황",
     "subtitle": "Piccolo가 대신 응모하고 당첨 발표를 챙깁니다",
@@ -44,10 +44,10 @@
         "round": "1252회",
         "drawLabel": "11/28(토) 21:15 추첨",
         "drawAt": "2026-11-28T21:15:00+09:00",
-        "status": "추첨 대기",
-        "compareNote": "추첨 대기 (11/28 21:15 비교 예정)",
-        "winning": null,
-        "bonus": null,
+        "status": "결과 비교 완료",
+        "compareNote": "미당첨 (1·4·5게임 각 1개 일치)",
+        "winning": [9, 19, 23, 28, 33, 44],
+        "bonus": 43,
         "plays": [
           { "label": "1게임", "numbers": [4, 13, 18, 19, 34, 38] },
           { "label": "2게임", "numbers": [14, 16, 17, 29, 30, 42] },
