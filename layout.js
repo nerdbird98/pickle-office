@@ -401,7 +401,25 @@
         ${svgOf(o.kind)}
       </div>`).join('');
     syncInspector();
+    labelize();
     paintSaved(!!safeSavedAt());
+  }
+
+  /* 편집 중에는 각 물품을 키보드·보조기기에서도 고를 수 있게 노출합니다 */
+  function labelize() {
+    layer.querySelectorAll('.map-obj').forEach((el) => {
+      const obj = objects.find((o) => o.id === el.dataset.id);
+      if (!obj) return;
+      if (editing) {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', `${KINDS[obj.kind].label} · ${ROOM_INFO[obj.room].name} — 끌어서 옮기기`);
+      } else {
+        el.removeAttribute('role');
+        el.removeAttribute('tabindex');
+        el.removeAttribute('aria-label');
+      }
+    });
   }
 
   function safeSavedAt() {
@@ -546,6 +564,7 @@
     editing = on;
     mapEl.classList.toggle('editing', on);
     if (bar) bar.hidden = !on;
+    labelize();
     if (toggleBtn) {
       toggleBtn.setAttribute('aria-pressed', String(on));
       toggleBtn.textContent = on ? '✓ 편집 끝내기' : '🛠️ 배치 편집';
