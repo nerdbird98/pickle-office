@@ -655,7 +655,7 @@ end $$;`;
       const key = pin.dataset.room;
       const list = state.agents.filter((a) => a.room === key);
       pin.querySelector('.pin-count').textContent = list.length;
-      pin.classList.toggle('empty', list.length === 0);
+      pin.classList.toggle('pin--vacant', list.length === 0);
       pin.querySelector('.pin-dot').style.background = list.length
         ? (STATUS[list[0].status] || STATUS.waiting).color
         : '#b9a98f';

@@ -283,7 +283,7 @@ body.locked .toast{display:none}
   width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:var(--green);
   box-shadow:0 0 0 3px rgba(63,156,104,.16);
 }
-.pin.empty{opacity:.95}
+.pin.pin--vacant{opacity:.95}
 .pin-count{
   font-style:normal;font-size:.82em;font-weight:800;color:#8a6c4c;
   background:#f6e9d5;border-radius:999px;padding:1px 6px;min-width:17px;text-align:center;
