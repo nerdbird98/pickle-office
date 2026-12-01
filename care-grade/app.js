@@ -1134,9 +1134,7 @@
         gain: nextCombo.money.monthly - baseMoney.monthly,
       });
     }
-    const seenSigs = new Set();
-    singles.filter((s) => !seenSigs.has(sigOf([s.fix]))).slice(0, 3).forEach((s, i) => {
-      seenSigs.add(sigOf([s.fix]));
+    singles.filter((s) => !seen.has(sigOf([s.fix]))).slice(0, 3).forEach((s, i) => {
       pushCard([s.fix], {
         title: `개별 조치 대안 ${i + 1}`,
         beforeG: curG, afterG: s.nr.gReal,
