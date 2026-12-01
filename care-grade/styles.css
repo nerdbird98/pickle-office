@@ -106,7 +106,7 @@ h1 { font-size: 19px; margin: 0; letter-spacing: -.3px; }
 /* ---------- roster table ---------- */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; -webkit-overflow-scrolling: touch; }
 table { border-collapse: separate; border-spacing: 0; width: 100%; }
-.roster { min-width: 980px; font-size: 13px; }
+.roster { min-width: 1040px; font-size: 13px; }
 .roster th {
   position: sticky; top: 0; z-index: 1; background: #f4f8fb; color: var(--ink-2);
   font-size: 11.5px; font-weight: 700; text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line);
@@ -121,6 +121,7 @@ table { border-collapse: separate; border-spacing: 0; width: 100%; }
   border-radius: 8px; background: #fff; color: var(--ink);
 }
 .roster input[type="number"] { text-align: right; min-width: 62px; }
+.roster select { min-width: 76px; }
 .roster input:focus, .roster select:focus { outline: 2px solid #9fd8dc; border-color: var(--teal); }
 .roster .c-name { width: 104px; }
 .roster .c-name input { min-width: 92px; }
