@@ -1106,33 +1106,42 @@
     combos.sort((a, b) => (a.target - b.target) || (a.steps.length - b.steps.length));
 
     const cards = [];
+    const seen = new Set();
+    const sigOf = (steps) => steps.map((s) => s.pid + ':' + s.kind + ':' + (s.days || 0)).sort().join('|');
+    const pushCard = (steps, opts) => {
+      const sig = sigOf(steps);
+      if (seen.has(sig)) return;
+      seen.add(sig);
+      cards.push(scenarioHTML({ ...opts, steps }));
+    };
+
     combos.filter((c) => c.target === 1).slice(0, 1).forEach((c) => {
-      cards.push(scenarioHTML({
-        title: `한 번에 회복 — 1등급까지 (${c.steps.length}건 조치)`,
-        steps: c.steps, beforeG: curG, afterG: c.nr.gReal,
+      pushCard(c.steps, {
+        title: c.steps.length > 1 ? `한 번에 회복 — 1등급까지 (${c.steps.length}건 조치)` : '1건 조치로 1등급 회복',
+        beforeG: curG, afterG: c.nr.gReal,
         beforeR: ctx.patients / (baseNr.real || NaN), afterR: ctx.patients / (c.nr.real || NaN),
         beforeN: baseNr.real, afterN: c.nr.real,
         gain: c.money.monthly - baseMoney.monthly, best: true,
-      }));
+      });
     });
     const nextCombo = combos.find((c) => c.target !== 1 || !combos.some((x) => x.target === 1));
     if (nextCombo) {
-      cards.push(scenarioHTML({
+      pushCard(nextCombo.steps, {
         title: `한 단계 회복 — ${nextCombo.target}등급까지 (${nextCombo.steps.length}건 조치)`,
-        steps: nextCombo.steps, beforeG: curG, afterG: nextCombo.nr.gReal,
+        beforeG: curG, afterG: nextCombo.nr.gReal,
         beforeR: ctx.patients / (baseNr.real || NaN), afterR: ctx.patients / (nextCombo.nr.real || NaN),
         beforeN: baseNr.real, afterN: nextCombo.nr.real,
         gain: nextCombo.money.monthly - baseMoney.monthly,
-      }));
+      });
     }
     singles.slice(0, 3).forEach((s, i) => {
-      cards.push(scenarioHTML({
+      pushCard([s.fix], {
         title: `개별 조치 대안 ${i + 1}`,
-        steps: [s.fix], beforeG: curG, afterG: s.nr.gReal,
+        beforeG: curG, afterG: s.nr.gReal,
         beforeR: ctx.patients / (baseNr.real || NaN), afterR: ctx.patients / (s.nr.real || NaN),
         beforeN: baseNr.real, afterN: s.nr.real,
         gain: s.gain,
-      }));
+      });
     });
 
     let empty = '';
