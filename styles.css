@@ -107,6 +107,78 @@ a{color:var(--wood)}
   color:#fff8ec;box-shadow:0 6px 14px rgba(122,77,43,.26);
 }
 
+/* ---------- 📌 고정 카드 · 요양병원 3대 수작업 ---------- */
+.pin-card{
+  position:relative;
+  background:
+    radial-gradient(120% 130% at 100% 0%, #fffaf0 0%, rgba(255,250,240,0) 60%),
+    linear-gradient(168deg,#fffdf7,#f8eedb 70%,#f3e6cd);
+  border:1px solid #e6d1ae;
+  border-radius:var(--r-lg);
+  box-shadow:0 8px 20px rgba(124,88,52,.11), inset 0 1px 0 #fff;
+  padding:12px 14px 10px;
+  margin:0 0 10px;
+}
+.pin-card::after{
+  content:"";position:absolute;left:18px;top:0;width:34px;height:3px;border-radius:0 0 4px 4px;
+  background:linear-gradient(90deg,#c9892c,#e3cdae);opacity:.6;
+}
+.pin-head{display:flex;align-items:flex-start;gap:9px}
+.pin-emoji{
+  flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  font-size:15px;background:linear-gradient(160deg,#fff8ea,#f2e0c4);border:1px solid #ecd8b8;
+  box-shadow:inset 0 1px 0 #fff;
+}
+.pin-head-text{min-width:0;flex:1}
+.pin-head h2{
+  font-size:14.5px;font-weight:800;letter-spacing:-.45px;line-height:1.3;color:#4a3724;
+}
+.pin-head p{font-size:11.5px;color:#8c7a64;letter-spacing:-.2px;margin-top:2px;line-height:1.4}
+.pin-toggle{
+  flex:0 0 auto;align-self:flex-start;
+  border:1px dashed #ccae83;background:#fffaf0;color:#8a6231;
+  border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;letter-spacing:-.2px;
+  transition:.16s;
+}
+.pin-toggle:hover{background:#fdf3e2}
+.pin-toggle:active{transform:scale(.97)}
+
+.pin-list{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:7px}
+.pin-item{
+  display:grid;grid-template-columns:19px 1fr;gap:8px;align-items:start;
+  background:rgba(255,253,249,.9);border:1px solid #eee0c9;border-left:3px solid #dcc6a3;
+  border-radius:12px;padding:8px 10px 9px;
+}
+.pin-item.risk{border-left-color:#c9743f;background:#fff9f1;border-color:#f0dfc7}
+.pin-no{
+  width:19px;height:19px;border-radius:50%;display:grid;place-items:center;
+  font-size:11px;font-weight:800;color:#8a6231;background:#f1e3ca;margin-top:1px;
+}
+.pin-item.risk .pin-no{background:#f7e0d1;color:#a8532f}
+.pin-body{min-width:0}
+.pin-body b{display:block;font-size:12.8px;font-weight:800;letter-spacing:-.35px;line-height:1.4;color:#43301f;word-break:keep-all}
+.pin-body p{font-size:11.7px;color:#6f5c48;line-height:1.5;margin-top:3px;letter-spacing:-.2px;word-break:keep-all}
+.pin-body em{
+  font-style:normal;font-weight:800;color:#b4543c;background:#fbebe3;
+  border-radius:5px;padding:0 4px;
+}
+.pin-cta{
+  display:inline-flex;align-items:center;gap:5px;margin-top:7px;
+  padding:7px 13px;border-radius:10px;text-decoration:none;
+  font-size:12.3px;font-weight:800;letter-spacing:-.2px;color:#fff8ec;
+  background:linear-gradient(160deg,#96633a,#7a4d2b);
+  box-shadow:0 4px 10px rgba(122,77,43,.22);transition:.16s;
+}
+.pin-cta:hover{filter:brightness(1.05)}
+.pin-cta:active{transform:translateY(1px)}
+.pin-foot{
+  font-size:10.5px;color:#9a8770;letter-spacing:-.15px;line-height:1.4;
+  margin:8px 2px 0;padding-top:7px;border-top:1px dashed #e6d5b8;
+}
+.pin-card.collapsed{padding-bottom:11px}
+.pin-card.collapsed .pin-list,
+.pin-card.collapsed .pin-foot{display:none}
+
 /* ---------- 패널 / 카드 ---------- */
 .panel{display:block;animation:fade .22s ease}
 .panel[hidden]{display:none}
@@ -494,6 +566,19 @@ code{background:#f2e6d3;border-radius:6px;padding:1px 5px;font-size:.92em}
   .tabs{grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:10px}
   .tab{padding:9px 2px;font-size:12px}
   .card{padding:14px 14px;border-radius:19px}
+  .pin-card{padding:11px 12px 9px;margin-bottom:8px;border-radius:19px}
+  .pin-head{gap:8px}
+  .pin-emoji{width:27px;height:27px;font-size:14px;border-radius:9px}
+  .pin-head h2{font-size:13.5px}
+  .pin-head p{font-size:11px}
+  .pin-toggle{padding:5px 9px;font-size:11px}
+  .pin-list{gap:6px;margin-top:8px}
+  .pin-item{grid-template-columns:17px 1fr;gap:7px;padding:7px 9px 8px}
+  .pin-no{width:17px;height:17px;font-size:10px}
+  .pin-body b{font-size:12.2px}
+  .pin-body p{font-size:11.3px;line-height:1.45}
+  .pin-cta{margin-top:6px;padding:6px 11px;font-size:12px}
+  .pin-foot{font-size:10px;margin-top:7px;padding-top:6px}
   .hero h2{font-size:17px}
   .hero-sub{font-size:12.5px}
   .map-card{padding:7px 7px 2px}

@@ -1103,6 +1103,24 @@ end $$;`;
      9. 이벤트
      ========================================================= */
   function bindEvents() {
+    /* 📌 고정 카드 — 요양병원 3대 수작업 (기본 펼침) */
+    const pinCard = $('#pinCard');
+    const pinToggle = $('#pinToggle');
+    if (pinCard && pinToggle) {
+      const PIN_KEY = 'thomas.pin.contracts';
+      const setPinned = (collapsed) => {
+        pinCard.classList.toggle('collapsed', collapsed);
+        pinToggle.setAttribute('aria-expanded', String(!collapsed));
+        pinToggle.textContent = collapsed ? '펼치기' : '접기';
+      };
+      setPinned(readJSON(PIN_KEY, false) === true);
+      pinToggle.addEventListener('click', () => {
+        const next = !pinCard.classList.contains('collapsed');
+        setPinned(next);
+        try { localStorage.setItem(PIN_KEY, JSON.stringify(next)); } catch {}
+      });
+    }
+
     $('#tabs').addEventListener('click', (e) => {
       const t = e.target.closest('.tab');
       if (t) switchTab(t.dataset.tab);

@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Thomas 연구소" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="app">
@@ -28,6 +28,44 @@
       </div>
       <button class="badge" id="statusBadge" type="button" title="실시간 DB 연결 설정">● 실시간 대기</button>
     </header>
+
+    <!-- ===== 📌 고정: 요양병원 3대 수작업 ===== -->
+    <section class="pin-card" id="pinCard" aria-labelledby="pinTitle">
+      <div class="pin-head">
+        <span class="pin-emoji" aria-hidden="true">📌</span>
+        <div class="pin-head-text">
+          <h2 id="pinTitle">요양병원 원무·간호부 3대 수작업</h2>
+          <p>놓치면 등급 하락·환수로 바로 이어지는 항목만 모았습니다</p>
+        </div>
+        <button class="pin-toggle" id="pinToggle" type="button" aria-expanded="true" aria-controls="pinBody">접기</button>
+      </div>
+
+      <ol class="pin-list" id="pinBody">
+        <li class="pin-item risk">
+          <span class="pin-no" aria-hidden="true">1</span>
+          <div class="pin-body">
+            <b>간호등급 차등제 — ‘실근무 174시간 &amp; 겸직’ 3단 대조</b>
+            <p>근로계약서 · 근무표 · 출퇴근 기록을 나란히 맞춰 봅니다. 나이트 격일이나 소독·외래 겸직이 드러나면 등급이 떨어지고 <em>수억 원 환수</em>로 이어질 수 있어요.</p>
+            <a class="pin-cta" href="./care-grade/">🧮 시뮬레이터 열기 <span aria-hidden="true">→</span></a>
+          </div>
+        </li>
+        <li class="pin-item">
+          <span class="pin-no" aria-hidden="true">2</span>
+          <div class="pin-body">
+            <b>환자평가표 vs 의무기록 ‘불일치·복붙’ 점검</b>
+            <p>매월 1~10일 제출분의 신뢰도 점검에 대비합니다. 전월 복붙, 작성일 이후에 나온 검사·제거일 오기재를 찾아냅니다.</p>
+          </div>
+        </li>
+        <li class="pin-item">
+          <span class="pin-no" aria-hidden="true">3</span>
+          <div class="pin-body">
+            <b>인력 입·퇴사 및 휴가 15일 이내 심평원 신고</b>
+            <p>퇴사일 · 고용보험 상실일 · 근무표가 어긋나지 않게 관리하고, 장기부재 16일↑는 인정 인원에서 차감합니다.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="pin-foot">근거 · 보건복지부 고시 제2019-183호 요-51 · 2026년 8차 요양병원 적정성평가</p>
+    </section>
 
     <nav class="tabs" id="tabs" role="tablist" aria-label="연구소 메뉴">
       <button class="tab active" role="tab" data-tab="map" aria-selected="true" aria-controls="panel-map">🗺️ 오피스 맵</button>
@@ -248,6 +286,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="config.js?v=1" defer></script>
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </body>
 </html>
