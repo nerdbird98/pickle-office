@@ -36,6 +36,21 @@
 
   const EMOJIS = ['🐰', '🐶', '🐑', '🐻', '🦊', '🐱', '🐼', '🐤', '🦉', '🐢'];
 
+  /* 연구소 구성원 아바타 — 핸들별 클레이 스티커 아이콘 */
+  const AVATARS = {
+    '@nerdbird': 'assets/avatar-piccolo.png?v=1',
+    '@dreamer98': 'assets/avatar-viola.png?v=1',
+    '@deulimeo1': 'assets/avatar-viola.png?v=1',
+    '@bburingkle': 'assets/avatar-bburingkle.png?v=1',
+  };
+
+  function avatarHTML(agent) {
+    if (!agent) return '🐣';
+    const src = AVATARS[normHandle(agent.handle)];
+    if (!src) return esc(agent.emoji || '🐣');
+    return `<img class="avatar-img" src="${src}" alt="${esc(agent.name || '')}" loading="lazy" />`;
+  }
+
   /* =========================================================
      투자연구소 칠판/현황판
      실제 내용은 data/invest-board.json 에 있고, 그 파일을 못 읽으면
@@ -612,7 +627,7 @@ end $$;`;
     return `
       <article class="agent-card">
         <div class="agent-top">
-          <span class="avatar">${esc(a.emoji || '🐣')}</span>
+          <span class="avatar">${avatarHTML(a)}</span>
           <div>
             <div class="agent-name">${esc(a.name)}${isMine(a) ? ' <span class="tag">나</span>' : ''}</div>
             <div class="agent-handle">${esc(a.handle)} · ${owner}</div>
@@ -655,6 +670,11 @@ end $$;`;
       const key = pin.dataset.room;
       const list = state.agents.filter((a) => a.room === key);
       pin.querySelector('.pin-count').textContent = list.length;
+      const faces = pin.querySelector('.pin-faces');
+      if (faces) {
+        faces.innerHTML = list.slice(0, 3).map((a) => avatarHTML(a)).join('');
+        pin.classList.toggle('has-faces', list.length > 0);
+      }
       pin.classList.toggle('pin--vacant', list.length === 0);
       pin.querySelector('.pin-dot').style.background = list.length
         ? (STATUS[list[0].status] || STATUS.waiting).color
@@ -674,7 +694,7 @@ end $$;`;
         const ag = state.agents.find((a) => a.handle === m.handle);
         return `
           <article class="msg">
-            <span class="avatar sm">${esc((ag && ag.emoji) || '🗣️')}</span>
+            <span class="avatar sm">${ag ? avatarHTML(ag) : '🗣️'}</span>
             <div class="msg-body">
               <div class="msg-meta">
                 <b>${esc(m.author)}</b><span>${esc(m.handle || '')}</span>
@@ -688,7 +708,7 @@ end $$;`;
       : '<div class="empty">아직 회의 기록이 없어요. 첫 안건을 남겨 보세요.</div>';
 
     const av = $('#meetAvatar');
-    av.textContent = me ? me.emoji : '🐣';
+    av.innerHTML = avatarHTML(me);
     $('#meetAs').textContent = me ? `${me.name}${roJosa(me.name)} 남기기` : '비서를 먼저 등록해 주세요';
   }
 
@@ -747,7 +767,7 @@ end $$;`;
       : '<div class="empty">메모가 아직 없어요. 위에서 첫 메모를 붙여 보세요.</div>';
 
     const av = $('#memoAvatar');
-    av.textContent = me ? me.emoji : '🐣';
+    av.innerHTML = avatarHTML(me);
     $('#memoAs').textContent = me ? `${me.name}${roJosa(me.name)} 붙이기` : '비서를 먼저 등록해 주세요';
   }
 

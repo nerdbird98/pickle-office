@@ -65,12 +65,18 @@
       <rect x="40" y="54" width="34" height="8" rx="3" fill="#f3e9d6"/>
       <ellipse cx="82" cy="59" rx="4.2" ry="3" fill="#efe4cf"/>`,
     chair: `
-      <ellipse cx="60" cy="80" rx="24" ry="5" fill="${SHADOW}"/>
-      <path d="M34 77 L60 71 L86 77" stroke="#8b7a63" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <line x1="60" y1="58" x2="60" y2="73" stroke="#8b7a63" stroke-width="5"/>
-      <rect x="40" y="22" width="40" height="24" rx="10" fill="#e1d4bd"/>
-      <rect x="34" y="40" width="52" height="20" rx="9" fill="#f1e7d4"/>
-      <rect x="40" y="43" width="40" height="5" rx="2.5" fill="#fbf5e9" opacity=".8"/>`,
+      <g stroke="#a2917a" stroke-width="2.4" stroke-linecap="round">
+        <line x1="60" y1="62" x2="60" y2="80"/>
+        <line x1="60" y1="62" x2="43" y2="73"/>
+        <line x1="60" y1="62" x2="77" y2="73"/>
+        <line x1="60" y1="62" x2="45" y2="53"/>
+        <line x1="60" y1="62" x2="75" y2="53"/>
+      </g>
+      <ellipse cx="60" cy="60" rx="22" ry="17" fill="#cdbb9c" stroke="#b09e80" stroke-width="1.2"/>
+      <path d="M38 48 Q60 20 82 48" fill="none" stroke="#b09e80" stroke-width="12" stroke-linecap="round"/>
+      <path d="M41 45 Q60 24 79 45" fill="none" stroke="#c8b897" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+      <ellipse cx="62" cy="66" rx="30" ry="18" fill="${SHADOW}" opacity=".5"/>
+    `,
     stool: `
       <ellipse cx="60" cy="80" rx="19" ry="4.5" fill="${SHADOW}"/>
       <line x1="44" y1="78" x2="52" y2="58" stroke="#a87b4a" stroke-width="3.4"/>
@@ -131,13 +137,13 @@
       <rect x="34" y="24" width="16" height="3" rx="1.5" fill="#a8ada8"/>`,
     sofa: `
       <ellipse cx="60" cy="80" rx="57" ry="6" fill="${SHADOW}"/>
-      <rect x="8" y="26" width="104" height="32" rx="13" fill="#e3d7c0"/>
-      <rect x="2" y="38" width="16" height="30" rx="8" fill="#dccfb6"/>
-      <rect x="102" y="38" width="16" height="30" rx="8" fill="#dccfb6"/>
-      <rect x="17" y="42" width="39" height="26" rx="9" fill="#f3ead9"/>
-      <rect x="64" y="42" width="39" height="26" rx="9" fill="#f0e6d3"/>
-      <rect x="21" y="45" width="31" height="5" rx="2.5" fill="#fdf8ec" opacity=".75"/>
-      <rect x="68" y="45" width="31" height="5" rx="2.5" fill="#fdf8ec" opacity=".75"/>`,
+      <rect x="8" y="26" width="104" height="32" rx="13" fill="#dfd2b8" stroke="#c9b795" stroke-width="1.2"/>
+      <rect x="2" y="38" width="16" height="30" rx="8" fill="#d3c3a5"/>
+      <rect x="102" y="38" width="16" height="30" rx="8" fill="#d3c3a5"/>
+      <rect x="17" y="42" width="39" height="26" rx="9" fill="#f3ead8"/>
+      <rect x="64" y="42" width="39" height="26" rx="9" fill="#efe5d1"/>
+      <rect x="21" y="45" width="31" height="5" rx="2.5" fill="#fdf8ec" opacity=".8"/>
+      <rect x="68" y="45" width="31" height="5" rx="2.5" fill="#fdf8ec" opacity=".8"/>`,
     table: `
       <ellipse cx="60" cy="84" rx="52" ry="5" fill="${SHADOW}"/>
       <rect x="8" y="32" width="104" height="36" rx="17" fill="#b98a55"/>
@@ -185,8 +191,8 @@
       <rect x="100" y="8" width="4" height="66" fill="#b8913f" opacity=".65"/>
       <rect x="52" y="38" width="4" height="16" rx="2" fill="#c9a25b"/>`,
     rug: `
-      <rect x="10" y="24" width="100" height="48" rx="15" fill="#ddd0ba" opacity=".96"/>
-      <rect x="18" y="31" width="84" height="34" rx="11" fill="none" stroke="#c9b89c" stroke-width="2" stroke-dasharray="5 4"/>`,
+      <rect x="6" y="20" width="108" height="52" rx="14" fill="#cfb489"/>
+      <rect x="14" y="27" width="92" height="38" rx="10" fill="none" stroke="#b99b6f" stroke-width="2"/>`,
     beanbag: `
       <ellipse cx="60" cy="78" rx="30" ry="6" fill="${SHADOW}"/>
       <ellipse cx="60" cy="56" rx="32" ry="25" fill="#dfc064"/>
@@ -195,76 +201,88 @@
   };
 
   const KINDS = {
-    desk_dual: { label: '듀얼모니터 책상', w: 13.5 },
-    desk_single: { label: '모니터 책상', w: 11.5 },
-    chair: { label: '사무의자', w: 6.6 },
-    stool: { label: '스툴(등받이 없음)', w: 5.4 },
-    piano: { label: '업라이트 피아노', w: 12 },
-    violin: { label: '바이올린', w: 5.4 },
-    stand: { label: '보면대', w: 5.8 },
-    audio: { label: '레트로 오디오', w: 7.2 },
-    coffee: { label: '커피머신', w: 6.2 },
-    sofa: { label: '소파', w: 12.5 },
-    table: { label: '회의 테이블', w: 14 },
-    board: { label: '칠판', w: 12.5 },
-    plant: { label: '화분', w: 4.8 },
-    shelf: { label: '책장', w: 8 },
-    lamp: { label: '스탠드', w: 4.8 },
-    glass: { label: '유리 파티션', w: 16 },
-    rug: { label: '러그', w: 13 },
-    beanbag: { label: '빈백', w: 6.6 },
+    desk_dual: { label: '듀얼모니터 책상', w: 12.5, vb: '6 4 108 79' },
+    desk_single: { label: '모니터 책상', w: 10.5, vb: '8 4 104 79' },
+    chair: { label: '사무의자', w: 5, vb: '30 16 60 68' },
+    stool: { label: '스툴(등받이 없음)', w: 4, vb: '36 44 48 40' },
+    piano: { label: '업라이트 피아노', w: 12.5, vb: '8 0 104 81' },
+    violin: { label: '바이올린', w: 3.6, vb: '36 0 60 89' },
+    stand: { label: '보면대', w: 4.8, vb: '28 12 64 74' },
+    audio: { label: '레트로 오디오', w: 5.6, vb: '10 26 100 56' },
+    coffee: { label: '커피머신', w: 5.2, vb: '20 12 80 72' },
+    sofa: { label: '소파', w: 12, vb: '0 24 120 59' },
+    table: { label: '회의 테이블', w: 14.5, vb: '4 24 112 63' },
+    board: { label: '칠판', w: 12, vb: '6 6 108 68' },
+    plant: { label: '화분', w: 4.4, vb: '28 24 64 58' },
+    shelf: { label: '책장', w: 7, vb: '20 4 80 81' },
+    lamp: { label: '스탠드', w: 4.4, vb: '30 10 60 74' },
+    glass: { label: '유리 파티션', w: 16, vb: '6 4 108 72' },
+    rug: { label: '러그', w: 18, vb: '6 20 108 54', z: -8 },
+    beanbag: { label: '빈백', w: 5.4, vb: '24 28 72 54' },
   };
   const KIND_KEYS = Object.keys(KINDS);
 
   /* ---------- 기본 배치 ---------- */
   const DEFAULT_LAYOUT = [
     /* 소장실 (유리벽 안) */
-    { kind: 'desk_dual', x: 61, y: 25, rot: 0, room: 'command' },
-    { kind: 'chair', x: 61, y: 32, rot: 0, room: 'command' },
-    { kind: 'shelf', x: 54, y: 20, rot: 0, room: 'command' },
-    { kind: 'audio', x: 69, y: 21, rot: 0, room: 'command' },
-    { kind: 'plant', x: 70, y: 31, rot: 0, room: 'command' },
+    { kind: 'desk_dual', x: 62, y: 24, rot: 0, room: 'command' },
+    { kind: 'chair', x: 62, y: 31, rot: 180, room: 'command' },
+    { kind: 'plant', x: 69, y: 18, rot: 0, room: 'command' },
+    { kind: 'audio', x: 66, y: 30, rot: 0, room: 'command' },
+    { kind: 'shelf', x: 53, y: 22, rot: 0, room: 'command' },
     /* 대회의실 */
-    { kind: 'table', x: 32, y: 38, rot: 0, room: 'meeting' },
-    { kind: 'chair', x: 26, y: 32, rot: 90, room: 'meeting' },
-    { kind: 'chair', x: 38, y: 32, rot: 270, room: 'meeting' },
-    { kind: 'chair', x: 26, y: 44, rot: 90, room: 'meeting' },
-    { kind: 'chair', x: 38, y: 44, rot: 270, room: 'meeting' },
-    { kind: 'chair', x: 32, y: 30, rot: 180, room: 'meeting' },
-    { kind: 'chair', x: 32, y: 46, rot: 0, room: 'meeting' },
-    { kind: 'plant', x: 43, y: 31, rot: 0, room: 'meeting' },
-    { kind: 'plant', x: 21, y: 46, rot: 0, room: 'meeting' },
+    { kind: 'rug', x: 33, y: 38, rot: 0, room: 'meeting' },
+    { kind: 'table', x: 33, y: 38, rot: 0, room: 'meeting' },
+    { kind: 'chair', x: 25.5, y: 34, rot: 90, room: 'meeting' },
+    { kind: 'chair', x: 40.5, y: 34, rot: 270, room: 'meeting' },
+    { kind: 'chair', x: 25.5, y: 42, rot: 90, room: 'meeting' },
+    { kind: 'chair', x: 40.5, y: 42, rot: 270, room: 'meeting' },
+    { kind: 'chair', x: 33, y: 31.5, rot: 180, room: 'meeting' },
+    { kind: 'chair', x: 33, y: 44.5, rot: 0, room: 'meeting' },
+    { kind: 'shelf', x: 44, y: 40, rot: 0, room: 'meeting' },
+    { kind: 'plant', x: 43, y: 32, rot: 0, room: 'meeting' },
+    { kind: 'plant', x: 22, y: 46, rot: 0, room: 'meeting' },
     /* 투자연구소 */
-    { kind: 'board', x: 16, y: 54, rot: 0, room: 'invest' },
-    { kind: 'desk_dual', x: 27, y: 56, rot: 0, room: 'invest' },
-    { kind: 'chair', x: 28, y: 62, rot: 180, room: 'invest' },
-    { kind: 'shelf', x: 35, y: 49, rot: 0, room: 'invest' },
+    { kind: 'rug', x: 25, y: 57, rot: 0, room: 'invest' },
+    { kind: 'board', x: 16, y: 53, rot: 0, room: 'invest' },
+    { kind: 'desk_dual', x: 31, y: 55, rot: 0, room: 'invest' },
+    { kind: 'chair', x: 31, y: 61, rot: 180, room: 'invest' },
+    { kind: 'desk_single', x: 24, y: 63, rot: 0, room: 'invest' },
+    { kind: 'chair', x: 24, y: 69, rot: 180, room: 'invest' },
+    { kind: 'shelf', x: 39, y: 47, rot: 0, room: 'invest' },
     { kind: 'plant', x: 14, y: 64, rot: 0, room: 'invest' },
     /* 음악교재연구방 */
-    { kind: 'piano', x: 14, y: 79, rot: 0, room: 'music' },
-    { kind: 'stool', x: 18, y: 85, rot: 0, room: 'music' },
-    { kind: 'violin', x: 23, y: 85, rot: 0, room: 'music' },
-    { kind: 'stand', x: 25, y: 79, rot: 0, room: 'music' },
-    { kind: 'desk_dual', x: 28, y: 72, rot: 0, room: 'music' },
-    { kind: 'chair', x: 29, y: 78, rot: 180, room: 'music' },
-    { kind: 'desk_dual', x: 40, y: 80, rot: 0, room: 'music' },
-    { kind: 'chair', x: 41, y: 86, rot: 180, room: 'music' },
+    { kind: 'rug', x: 28, y: 78, rot: 0, room: 'music' },
+    { kind: 'piano', x: 14, y: 77, rot: 0, room: 'music' },
+    { kind: 'stool', x: 19, y: 84, rot: 0, room: 'music' },
+    { kind: 'violin', x: 22, y: 85, rot: 0, room: 'music' },
+    { kind: 'stand', x: 26, y: 83, rot: 0, room: 'music' },
+    { kind: 'desk_dual', x: 32, y: 72, rot: 0, room: 'music' },
+    { kind: 'chair', x: 33, y: 78, rot: 180, room: 'music' },
+    { kind: 'desk_dual', x: 43, y: 80, rot: 0, room: 'music' },
+    { kind: 'chair', x: 44, y: 86, rot: 180, room: 'music' },
     /* 연구소 */
-    { kind: 'desk_dual', x: 55, y: 48, rot: 0, room: 'work' },
-    { kind: 'chair', x: 56, y: 54, rot: 180, room: 'work' },
-    { kind: 'desk_dual', x: 66, y: 53, rot: 0, room: 'work' },
-    { kind: 'chair', x: 67, y: 59, rot: 180, room: 'work' },
-    { kind: 'plant', x: 71, y: 46, rot: 0, room: 'work' },
+    { kind: 'rug', x: 57, y: 50, rot: 0, room: 'work' },
+    { kind: 'desk_dual', x: 51, y: 47, rot: 0, room: 'work' },
+    { kind: 'chair', x: 51, y: 53.5, rot: 180, room: 'work' },
+    { kind: 'desk_dual', x: 62, y: 55, rot: 0, room: 'work' },
+    { kind: 'chair', x: 62, y: 61.5, rot: 180, room: 'work' },
+    { kind: 'shelf', x: 71, y: 45, rot: 0, room: 'work' },
+    { kind: 'desk_single', x: 58, y: 40, rot: 0, room: 'work' },
+    { kind: 'chair', x: 58, y: 46, rot: 180, room: 'work' },
+    { kind: 'plant', x: 43, y: 60, rot: 0, room: 'work' },
     /* 라운지 */
-    { kind: 'rug', x: 83, y: 64, rot: 0, room: 'lounge' },
-    { kind: 'sofa', x: 85, y: 56, rot: 0, room: 'lounge' },
+    { kind: 'rug', x: 85, y: 64, rot: 0, room: 'lounge' },
+    { kind: 'sofa', x: 86, y: 56, rot: 0, room: 'lounge' },
     { kind: 'coffee', x: 74, y: 60, rot: 0, room: 'lounge' },
+    { kind: 'stool', x: 82, y: 64, rot: 0, room: 'lounge' },
     { kind: 'beanbag', x: 79, y: 69, rot: 0, room: 'lounge' },
-    { kind: 'beanbag', x: 89, y: 69, rot: 0, room: 'lounge' },
-    { kind: 'plant', x: 92, y: 52, rot: 0, room: 'lounge' },
-    { kind: 'lamp', x: 73, y: 50, rot: 0, room: 'lounge' },
+    { kind: 'beanbag', x: 89, y: 68, rot: 0, room: 'lounge' },
+    { kind: 'plant', x: 92, y: 49, rot: 0, room: 'lounge' },
+    { kind: 'shelf', x: 76, y: 70, rot: 0, room: 'lounge' },
+    { kind: 'lamp', x: 70, y: 52, rot: 0, room: 'lounge' },
     /* 창가 */
-    { kind: 'plant', x: 90, y: 33, rot: 0, room: 'lounge' },
+    { kind: 'plant', x: 86, y: 30, rot: 0, room: 'lounge' },
   ];
 
   /* ---------- DOM ---------- */
@@ -295,7 +313,7 @@
 
   const svgOf = (kind) => {
     const body = ART[kind] || ART.chair;
-    return `<svg viewBox="0 0 120 90" aria-hidden="true">${body}</svg>`;
+    return `<svg viewBox="${KINDS[kind].vb || '0 0 120 90'}" aria-hidden="true">${body}</svg>`;
   };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const roomKeyByName = (name) => {
@@ -379,7 +397,7 @@
     layer.innerHTML = objects.map((o) => `
       <div class="map-obj${o.id === selectedId ? ' is-selected' : ''}" data-id="${o.id}"
            data-kind="${o.kind}"
-           style="left:${o.x}%;top:${o.y}%;--w:${KINDS[o.kind].w}%;--rot:${o.rot}deg;z-index:${Math.round(o.y * 10)}">
+           style="left:${o.x}%;top:${o.y}%;--w:${KINDS[o.kind].w}%;--rot:${o.rot}deg;z-index:${Math.round((o.y + (KINDS[o.kind].z || 0)) * 10)}">
         ${svgOf(o.kind)}
       </div>`).join('');
     syncInspector();
@@ -513,7 +531,7 @@
     const el = obj && elOf(obj.id);
     if (el) {
       el.classList.remove('is-drag');
-      el.style.zIndex = Math.round(obj.y * 10);
+      el.style.zIndex = Math.round((obj.y + (KINDS[obj.kind].z || 0)) * 10);
     }
     if (obj && d.moved) {
       const room = nearestRoom(obj.x, obj.y);

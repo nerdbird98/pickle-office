@@ -667,3 +667,18 @@ code{background:#f2e6d3;border-radius:6px;padding:1px 5px;font-size:.92em}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* ---------- 구성원 아바타 (클레이 스티커) ---------- */
+.avatar-img{
+  width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;
+}
+.pin-faces{display:none;align-items:center;margin-right:2px}
+.pin.has-faces .pin-faces{display:inline-flex}
+.pin.has-faces .pin-dot{display:none}
+.pin-faces img{
+  width:20px;height:20px;border-radius:50%;object-fit:cover;
+  border:1.5px solid #fffdf8;box-shadow:0 1px 3px rgba(90,60,30,.28);
+  background:#f7ecd8;margin-left:-7px;
+}
+.pin-faces img:first-child{margin-left:0}
+.avatar.sm .avatar-img{border-radius:inherit}
