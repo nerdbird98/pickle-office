@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f2d3d" />
-  <title>🏥 요양병원 간호등급 시뮬레이터</title>
-  <meta name="description" content="요양병원 입원료 차등제(간호등급) — 근로계약서·근무표·출퇴근 3단 대조로 실근무 174시간 미달과 겸직 인력을 찾아내고, 신고 등급과 실제 인정 등급을 비교합니다." />
+  <title>🏥 요양병원 인력등급 시뮬레이터 v0.3</title>
+  <meta name="description" content="요양병원 입원료 차등제 종합 시뮬레이터 — 분기 산정기간·재직일수, 간호인력 3단 대조(174시간·겸직), 의사인력 4등급, 필요인력 별도보상, 총 가산액과 등급 회복 시나리오까지 한 화면에서 점검합니다." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A5%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -16,27 +16,51 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">🏥</div>
       <div>
-        <h1>요양병원 간호등급 시뮬레이터</h1>
-        <p class="sub">실근무 174시간 · 겸직 3단 대조 — 신고 등급 vs 실제 인정 등급</p>
+        <h1>요양병원 인력등급 시뮬레이터</h1>
+        <p class="sub">간호 6등급 · 의사 4등급 · 필요인력 보상 — 총 가산액과 회복 시나리오</p>
       </div>
     </div>
-    <span class="tag">MVP v0.2</span>
+    <span class="tag">MVP v0.3</span>
   </header>
 
+  <div class="err-bar" id="errBar" role="alert"></div>
+
   <main>
-    <!-- 1. 기준 설정 -->
+    <!-- 0. 기준 설정 -->
     <section class="card">
       <div class="card-head">
-        <h2><span class="num">1</span> 기준 설정</h2>
-        <span class="hint">직전 분기 평균 환자 수와 산정 기준시간을 넣으세요</span>
+        <h2><span class="num">0</span> 기준 설정 <span class="hint">적용 분기 → 산정기간 자동 계산</span></h2>
+        <div class="head-actions">
+          <button class="btn primary" id="loadSample" type="button">⚡ 샘플 데이터 불러오기 (전체 탭)</button>
+          <button class="btn" id="reportCsv" type="button">⬇ 점검 결과 CSV</button>
+        </div>
       </div>
-      <div class="grid4">
+      <div class="grid5">
         <label class="field">
           <span>병원명 <em>선택</em></span>
           <input id="hospital" type="text" placeholder="예) ○○요양병원" autocomplete="off" />
         </label>
         <label class="field">
-          <span>기준 월</span>
+          <span>적용 연도</span>
+          <select id="applyYear">
+            <option value="2024">2024년</option>
+            <option value="2025">2025년</option>
+            <option value="2026">2026년</option>
+            <option value="2027">2027년</option>
+            <option value="2028">2028년</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>적용 분기</span>
+          <select id="applyQuarter">
+            <option value="1">1분기 (1~3월)</option>
+            <option value="2">2분기 (4~6월)</option>
+            <option value="3">3분기 (7~9월)</option>
+            <option value="4">4분기 (10~12월)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>기준 월 <em>174h 산정</em></span>
           <select id="month">
             <option value="avg">월평균 (4.345주) · 174시간</option>
             <option value="28">2월 (28일) · 160시간</option>
@@ -45,196 +69,391 @@
           </select>
         </label>
         <label class="field">
-          <span>월 평균 입원환자 수</span>
-          <input id="patients" type="number" min="0" step="0.1" value="38" inputmode="decimal" />
-        </label>
-        <label class="field">
-          <span>1인 1일 입원료 <em>선택 · 환산용</em></span>
-          <input id="bedFee" type="number" min="0" step="100" placeholder="예) 60000 (미입력 시 미적용)" inputmode="numeric" />
+          <span>1인 1일 입원료 <em>원</em></span>
+          <input id="bedFee" type="number" min="0" step="10" value="22737" inputmode="numeric" />
         </label>
       </div>
       <div class="basis-chips">
-        <span class="chip">기준시간 <b id="reqHours">174</b>시간/월</span>
-        <span class="chip">주 40시간 <b id="reqWeekly">40</b>시간 환산</span>
-        <span class="chip">입원환자 <b id="patientChip">38</b>명</span>
-        <span class="chip">기준 1등급 <b>4.5:1 미만</b> ~ 6등급 <b>6.5:1 이상</b></span>
+        <span class="chip">산정기간 <b id="chipPeriod">—</b></span>
+        <span class="chip">총 산정일수 <b id="chipDays">—</b>일</span>
+        <span class="chip">신고기간 <b id="chipDeadline">—</b></span>
+        <span class="chip">적용기간 <b id="chipApply">—</b></span>
+        <span class="chip">기준시간 <b id="chipHours">174</b>h/월</span>
+        <span class="chip">총 평균환자 <b id="chipPatients">0</b>명</span>
       </div>
     </section>
 
-    <!-- 2. 인력 명단 -->
-    <section class="card">
-      <div class="card-head">
-        <h2><span class="num">2</span> 인력 명단 <span id="countBadge" class="count">0명</span></h2>
-        <span class="hint">근로계약서 · 근무표 · 출퇴근 기록을 한 줄에 모아 3단으로 대조합니다</span>
+    <!-- 탭 -->
+    <nav class="tabs" role="tablist" aria-label="시뮬레이터 탭">
+      <button class="tab active" data-tab="dash" role="tab" aria-selected="true">📊 종합 대시보드</button>
+      <button class="tab" data-tab="nurse" role="tab" aria-selected="false">👩‍⚕️ 간호인력 <span class="tab-n" id="tabNurseCount">0</span></button>
+      <button class="tab" data-tab="doc" role="tab" aria-selected="false">🩺 의사인력 <span class="tab-n" id="tabDocCount">0</span></button>
+      <button class="tab" data-tab="staff" role="tab" aria-selected="false">🧪 기타·필요인력 <span class="tab-n" id="tabStaffCount">0</span></button>
+      <button class="tab" data-tab="patient" role="tab" aria-selected="false">🏥 입원환자</button>
+    </nav>
+
+    <!-- ============ 탭 1: 종합 대시보드 ============ -->
+    <section class="panel active" id="panel-dash">
+      <div class="kpi-row">
+        <div class="kpi"><span class="kpi-k">총 평균 입원환자</span><b id="kPat">—</b><span class="kpi-s">건보+의료급여+자보+산재+기타</span></div>
+        <div class="kpi"><span class="kpi-k">간호 인정 인원</span><b id="kNurse">—</b><span class="kpi-s" id="kNurseRatio">—</span></div>
+        <div class="kpi"><span class="kpi-k">의사 인정 수</span><b id="kDoc">—</b><span class="kpi-s" id="kDocRatio">—</span></div>
+        <div class="kpi"><span class="kpi-k">필요인력 보상</span><b id="kNeed">—</b><span class="kpi-s" id="kNeedJobs">—</span></div>
       </div>
 
-      <div class="toolbar">
-        <button class="btn primary" id="loadSample" type="button">⚡ 샘플 데이터 불러오기</button>
-        <button class="btn" id="addRow" type="button">＋ 인원 추가</button>
-        <label class="btn file" for="csvInput">📄 CSV 업로드
-          <input id="csvInput" type="file" accept=".csv,text/csv,text/plain" />
-        </label>
-        <button class="btn ghost" id="csvTemplate" type="button">⬇ CSV 양식</button>
-        <button class="btn ghost danger" id="clearAll" type="button">전체 비우기</button>
-        <span class="csv-note">CSV는 UTF-8 / EUC-KR(엑셀 기본) 모두 자동 인식</span>
-      </div>
-
-      <div class="table-wrap">
-        <table class="roster" id="roster">
-          <thead>
-            <tr>
-              <th class="c-name">이름</th>
-              <th>직종</th>
-              <th>고용형태</th>
-              <th title="근로계약서상 1주 소정근로시간(휴게 제외)">계약<br />주시간</th>
-              <th title="휴게시간을 제외한 1일 실근무시간">일 실근무<br />(휴게 제외)</th>
-              <th title="근무표상 월 근무일수">월<br />근무일</th>
-              <th title="유급 연차·대체휴무 일수 (근무일수에 가산)">유급<br />연차</th>
-              <th title="지문인식 등 출퇴근 기록상 월 실근무시간 (선택)">출퇴근<br />기록(월h)</th>
-              <th class="c-duty">담당업무·근무표 메모</th>
-              <th>장기휴가</th>
-              <th class="c-status">판정</th>
-              <th class="c-del"></th>
-            </tr>
-          </thead>
-          <tbody id="rosterBody"></tbody>
-        </table>
-      </div>
-      <p class="empty" id="emptyHint">명단이 비어 있습니다. <b>⚡ 샘플 데이터 불러오기</b>로 바로 확인해 보세요.</p>
-      <p class="micro">· 일 실근무시간은 <b>휴게시간을 뺀</b> 값입니다(예: 21:00~06:00 = 9시간 − 휴게 1시간 = 8시간).<br />
-        · 메모에 <b>소독·멸균·외래·약제(조제)·물리치료·인공신장·중환자실·격리실·순환·파견(PRN)·간호부장·간호감독·행정</b> 등이 있으면 겸직으로 자동 감지합니다(고시 요-51 나.2) 제외 대상).</p>
-    </section>
-
-    <!-- 3. 비교 카드 -->
-    <section class="compare" id="compare" aria-live="polite">
-      <article class="grade-card claim">
-        <header><span class="badge-b">신고 기준</span><h3>병원이 신고하려는 등급</h3></header>
-        <div class="grade-big"><span id="g1">-</span><small>등급</small></div>
-        <dl>
-          <div><dt>인정 인원</dt><dd id="c1">-</dd></div>
-          <div><dt>환자 대 인력</dt><dd id="r1">-</dd></div>
-          <div><dt>입원료 가산</dt><dd id="p1">-</dd></div>
-        </dl>
-        <p class="cap">명단 인원을 그대로 1인씩 신고한다고 가정</p>
-      </article>
-
-      <div class="arrow" aria-hidden="true"><span id="deltaBadge">—</span></div>
-
-      <article class="grade-card real">
-        <header><span class="badge-g">실제 인정</span><h3>시간·겸직 검증 후 등급</h3></header>
-        <div class="grade-big"><span id="g2">-</span><small>등급</small></div>
-        <dl>
-          <div><dt>인정 인원</dt><dd id="c2">-</dd></div>
-          <div><dt>환자 대 인력</dt><dd id="r2">-</dd></div>
-          <div><dt>입원료 가산</dt><dd id="p2">-</dd></div>
-        </dl>
-        <p class="cap">실근무시간 미달 · 겸직 · 장기휴가 인원 제외</p>
-      </article>
-    </section>
-
-    <div id="verdict" class="verdict"></div>
-    <div id="sideWarn" class="side-warn"></div>
-
-    <!-- 4. 경보 -->
-    <section class="card">
-      <div class="card-head">
-        <h2><span class="num">3</span> 리스크 경보</h2>
-        <span class="hint">건보공단 방문확인에서 실제로 문제가 되는 순서</span>
-      </div>
-      <ul class="alerts" id="alerts"></ul>
-    </section>
-
-    <!-- 5. 인정 산정 상세 -->
-    <section class="card">
-      <div class="card-head">
-        <h2><span class="num">4</span> 인정 인원 산정 상세</h2>
-        <div class="head-actions">
-          <button class="btn primary" id="reportCsv" type="button">⬇ 점검 결과 CSV</button>
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">₩</span> 총 예상 가산 — 신고 기준 vs 실제 인정</h2>
+          <span class="hint">입원료 단가 × 평균 환자 × 일수 · 질지원금·감산 제외 항목은 근거 참조</span>
         </div>
-      </div>
-      <div class="table-wrap">
-        <table class="detail" id="detail">
-          <thead>
-            <tr>
-              <th>이름</th>
-              <th>근무표 산출</th>
-              <th>출퇴근</th>
-              <th>판정 실근무</th>
-              <th>주 환산</th>
-              <th>인정</th>
-              <th>사유 · 조치</th>
-            </tr>
-          </thead>
-          <tbody id="detailBody"></tbody>
-        </table>
-      </div>
+        <div class="table-wrap">
+          <table class="compare-tbl">
+            <thead>
+              <tr><th>항목</th><th>신고 기준</th><th>실제 인정</th><th>차이</th></tr>
+            </thead>
+            <tbody id="dashBody"></tbody>
+            <tfoot id="dashFoot"></tfoot>
+          </table>
+        </div>
+        <div class="money-total">
+          <div><span>실제 인정 기준 월 가산</span><b id="mRealMonth">—</b></div>
+          <div><span>실제 인정 기준 분기 가산</span><b id="mRealQuarter">—</b></div>
+          <div class="diff" id="mDiffBox"><span>신고 기준 대비 차이(월)</span><b id="mDiff">—</b></div>
+        </div>
+        <p class="micro" id="moneyNote">—</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">↗</span> 등급 회복 가이드 (What-if)</h2>
+          <span class="hint">실근무 미달·겸직 인원을 어떻게 메우면 몇 등급·얼마가 회복되는지</span>
+        </div>
+        <div id="whatif"></div>
+        <div class="undo-row" id="undoWrap"></div>
+      </section>
     </section>
 
-    <!-- 6. 기준 근거 -->
+    <!-- ============ 탭 2: 간호인력 ============ -->
+    <section class="panel" id="panel-nurse">
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">1</span> 간호인력 명단 <span id="countBadge" class="count">0명</span></h2>
+          <span class="hint">근로계약서 · 근무표 · 출퇴근 기록을 한 줄에 모아 3단 대조</span>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn primary" id="addNurse" type="button">＋ 인원 추가</button>
+          <label class="btn file" for="csvInput">📄 CSV 업로드
+            <input id="csvInput" type="file" accept=".csv,text/csv,text/plain" />
+          </label>
+          <button class="btn ghost" id="csvTemplate" type="button">⬇ CSV 양식</button>
+          <button class="btn ghost danger" id="clearNurses" type="button">전체 비우기</button>
+          <span class="csv-note">CSV는 UTF-8 / EUC-KR(엑셀 기본) 모두 자동 인식</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="roster" id="roster">
+            <thead>
+              <tr>
+                <th class="c-name">이름</th>
+                <th>직종</th>
+                <th>고용형태</th>
+                <th class="c-pattern" title="패턴을 고르면 일 실근무시간·월 근무일이 자동으로 채워집니다">근무 패턴</th>
+                <th title="근로계약서상 1주 소정근로시간(휴게 제외)">계약<br />주시간</th>
+                <th title="휴게시간을 제외한 1일 실근무시간">일 실근무</th>
+                <th title="근무표상 월 근무일수">월<br />근무일</th>
+                <th title="유급 연차·대체휴무 일수 (근무일수에 가산)">유급<br />연차</th>
+                <th title="지문인식 등 출퇴근 기록상 월 실근무시간 (선택)">출퇴근<br />기록(월h)</th>
+                <th title="산정기간 중 입사일 (선택)">입사일</th>
+                <th title="산정기간 중 퇴사일 (선택)">퇴사일</th>
+                <th class="c-duty">담당업무·근무표 메모</th>
+                <th>장기휴가</th>
+                <th class="c-status">판정</th>
+                <th class="c-del"></th>
+              </tr>
+            </thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="emptyHint">명단이 비어 있습니다. <b>⚡ 샘플 데이터 불러오기</b>로 바로 확인해 보세요.</p>
+        <p class="micro">· 일 실근무시간은 <b>휴게시간을 뺀</b> 값입니다(예: 21:00~06:00 = 9시간 − 휴게 1시간 = 8시간).<br />
+          · <b>근무 패턴</b>을 고르면 근무일수·시간이 자동 입력되고, 숫자를 직접 고치면 ‘직접 입력’으로 바뀝니다.<br />
+          · <b>입·퇴사일</b>을 넣으면 산정기간 내 재직일수 비율만큼만 평균 인원에 반영됩니다(미입력 = 100%).<br />
+          · 메모에 <b>소독·멸균·외래·약제(조제)·물리치료·인공신장·중환자실·격리실·순환·파견(PRN)·간호부장·간호감독·행정</b> 등이 있으면 겸직으로 자동 감지합니다(고시 요-51 나.2) 제외 대상).</p>
+      </section>
+
+      <section class="compare" id="compare" aria-live="polite">
+        <article class="grade-card claim">
+          <header><span class="badge-b">신고 기준</span><h3>병원이 신고하려는 등급</h3></header>
+          <div class="grade-big"><span id="g1">-</span><small>등급</small></div>
+          <dl>
+            <div><dt>인정 인원</dt><dd id="c1">-</dd></div>
+            <div><dt>환자 대 인력</dt><dd id="r1">-</dd></div>
+            <div><dt>입원료 가산</dt><dd id="p1">-</dd></div>
+          </dl>
+          <p class="cap">명단 인원을 그대로 1인씩 신고한다고 가정</p>
+        </article>
+
+        <div class="arrow" aria-hidden="true"><span id="deltaBadge">—</span></div>
+
+        <article class="grade-card real">
+          <header><span class="badge-g">실제 인정</span><h3>시간·겸직 검증 후 등급</h3></header>
+          <div class="grade-big"><span id="g2">-</span><small>등급</small></div>
+          <dl>
+            <div><dt>인정 인원</dt><dd id="c2">-</dd></div>
+            <div><dt>환자 대 인력</dt><dd id="r2">-</dd></div>
+            <div><dt>입원료 가산</dt><dd id="p2">-</dd></div>
+          </dl>
+          <p class="cap">실근무시간 미달 · 겸직 · 장기휴가 인원 제외</p>
+        </article>
+      </section>
+
+      <div id="verdict" class="verdict"></div>
+      <div id="sideWarn" class="side-warn"></div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">2</span> 리스크 경보</h2>
+          <span class="hint">건보공단 방문확인에서 실제로 문제가 되는 순서</span>
+        </div>
+        <ul class="alerts" id="alerts"></ul>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">3</span> 인정 인원 산정 상세</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="detail" id="detail">
+            <thead>
+              <tr>
+                <th>이름</th>
+                <th>재직</th>
+                <th>근무표 산출</th>
+                <th>출퇴근</th>
+                <th>판정 실근무</th>
+                <th>주 환산</th>
+                <th>인정</th>
+                <th>사유 · 조치</th>
+              </tr>
+            </thead>
+            <tbody id="detailBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ 탭 3: 의사인력 ============ -->
+    <section class="panel" id="panel-doc">
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">4</span> 의사인력 <span id="docCountBadge" class="count">0명</span></h2>
+          <span class="hint">상근 1.0 · 시간제·격일제 주3일↑ 20h↑ 0.5 · 기간제 3개월↑ 1.0</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="addDoctor" type="button">＋ 의사 추가</button>
+          <button class="btn ghost danger" id="clearDoctors" type="button">전체 비우기</button>
+          <span class="csv-note">전문의 비율은 ‘전문의 수 ÷ 인정 의사 수’로 계산합니다.</span>
+        </div>
+        <div class="table-wrap">
+          <table class="roster doc-tbl">
+            <thead>
+              <tr>
+                <th class="c-name">의사명</th>
+                <th>구분</th>
+                <th>전문과목</th>
+                <th>근무형태</th>
+                <th title="주당 근무일수">주<br />근무일</th>
+                <th title="주당 근무시간">주<br />근무h</th>
+                <th title="기간제 3개월 이상 고용계약 여부">3개월<br />계약</th>
+                <th title="분만휴가·16일 이상 장기부재">장기<br />부재</th>
+                <th>입사일</th>
+                <th>퇴사일</th>
+                <th class="c-status">판정</th>
+                <th class="c-del"></th>
+              </tr>
+            </thead>
+            <tbody id="docBody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="docEmpty">의사 명단이 비어 있습니다. <b>⚡ 샘플 데이터 불러오기</b>로 확인해 보세요.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2><span class="num">▦</span> 의사인력 확보수준 (요-51 마)</h2></div>
+        <div class="result-grid">
+          <div class="stat"><span>환자 : 의사</span><b id="docRatio">—</b></div>
+          <div class="stat"><span>인정 의사 수</span><b id="docCountReal">—</b></div>
+          <div class="stat"><span>전문의 비율</span><b id="docSpecRatio">—</b></div>
+          <div class="stat hi"><span>의사등급</span><b id="docGrade">—</b></div>
+          <div class="stat"><span>입원료 가산</span><b id="docPct">—</b></div>
+          <div class="stat"><span>월 가산액</span><b id="docMoneyMonth">—</b></div>
+        </div>
+        <div id="docNote" class="note-box"></div>
+        <p class="micro">· 1등급 = 35:1 이하 + 전문의 50% 이상 → <b>13% 가산</b>, 2등급 = 35:1 이하 + 전문의 50% 미만 → <b>5% 가산</b>, 3등급 = 35:1 초과 40:1 이하 → 가산 없음, 4등급 = 40:1 초과 → <b>50% 감산</b>.<br />
+          · 1·2등급 가산은 <b>상근 의사 1인 이상을 포함해 의사 수가 2인(소수점 반올림) 이상</b>인 병원에만 적용됩니다.<br />
+          · 시간제·격일제는 <b>주 3일 이상이면서 주 20시간 이상</b>일 때 0.5인, 기간제는 근무조건이 정규직과 같고 <b>3개월 이상</b> 계약일 때 1인입니다.</p>
+      </section>
+    </section>
+
+    <!-- ============ 탭 4: 기타·필요인력 ============ -->
+    <section class="panel" id="panel-staff">
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">5</span> 기타·필요인력 <span id="staffCountBadge" class="count">0명</span></h2>
+          <span class="hint">약사 + 5개 직종 중 4개 이상 상근 → 1일 1,710원 별도보상</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="addStaff" type="button">＋ 인력 추가</button>
+          <button class="btn ghost danger" id="clearStaff" type="button">전체 비우기</button>
+          <span class="csv-note">‘상근’은 주 40시간 이상. 약사는 환자 200명 미만이면 주 16시간 이상도 인정됩니다.</span>
+        </div>
+        <div class="table-wrap">
+          <table class="roster staff-tbl">
+            <thead>
+              <tr>
+                <th class="c-name">이름</th>
+                <th>직종</th>
+                <th title="주당 근무시간">주 근무h</th>
+                <th>입사일</th>
+                <th>퇴사일</th>
+                <th class="c-status">판정</th>
+                <th class="c-del"></th>
+              </tr>
+            </thead>
+            <tbody id="staffBody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="staffEmpty">인력이 없습니다. <b>⚡ 샘플 데이터 불러오기</b>로 확인해 보세요.</p>
+
+        <div class="fac-row">
+          <span class="fac-title">시설·장비 요건 (고시 요-51 아.(2))</span>
+          <label class="chk"><input type="checkbox" id="facPT" /> 물리치료실 + 장비 가동</label>
+          <label class="chk"><input type="checkbox" id="facLab" /> 임상병리실 + 장비 가동</label>
+          <label class="chk"><input type="checkbox" id="facXray" /> 방사선실 + 장비 가동</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2><span class="num">▦</span> 필요인력 확보 별도보상 (요-51 아)</h2></div>
+        <div class="result-grid">
+          <div class="stat"><span>약사 상근</span><b id="needPharm">—</b></div>
+          <div class="stat"><span>상근 직종</span><b id="needJobs">—</b></div>
+          <div class="stat hi"><span>보상 적용</span><b id="needEligible">—</b></div>
+          <div class="stat"><span>1일 보상</span><b id="needPerDay">—</b></div>
+          <div class="stat"><span>월 보상액</span><b id="needMoneyMonth">—</b></div>
+        </div>
+        <div id="needNote" class="note-box"></div>
+        <p class="micro">· 약사가 상근하고, <b>보건의료정보관리사(의무기록사)·방사선사·임상병리사·물리치료사·사회복지사</b> 중 상근자가 1명 이상인 <b>직종이 4개 이상</b>이면 1일 1,710원을 별도 산정합니다.<br />
+          · 같은 직종을 여러 명 두어도 <b>직종 수</b>로만 셉니다(예: 방사선사 2명 + 물리치료사 3명 = 2개 직종 → 미달).<br />
+          · 해당 치료를 할 수 있는 물리치료실·임상병리실·방사선실과 <b>실제 사용할 수 있는 장비</b>가 있어야 그 직종이 인정됩니다.</p>
+      </section>
+    </section>
+
+    <!-- ============ 탭 5: 입원환자 ============ -->
+    <section class="panel" id="panel-patient">
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="num">6</span> 입원환자 현황</h2>
+          <span class="hint">직전 분기 평균 · 중환자실·격리실 입원환자는 제외</span>
+        </div>
+        <div class="grid5">
+          <label class="field"><span>건강보험</span><input id="ptHi" type="number" min="0" step="0.1" value="0" inputmode="decimal" /></label>
+          <label class="field"><span>의료급여</span><input id="ptMi" type="number" min="0" step="0.1" value="0" inputmode="decimal" /></label>
+          <label class="field"><span>자동차보험</span><input id="ptAuto" type="number" min="0" step="0.1" value="0" inputmode="decimal" /></label>
+          <label class="field"><span>산재보험</span><input id="ptSanjae" type="number" min="0" step="0.1" value="0" inputmode="decimal" /></label>
+          <label class="field"><span>기타</span><input id="ptEtc" type="number" min="0" step="0.1" value="0" inputmode="decimal" /></label>
+        </div>
+        <div class="pt-total">
+          <span>총 평균 입원환자</span>
+          <b id="ptTotal">0</b><span class="unit">명</span>
+          <span class="pt-sub" id="ptTotalSub">—</span>
+        </div>
+        <div class="pt-bars" id="ptBars"></div>
+        <p class="micro">· 모든 탭의 환자:인력 비율과 가산액은 이 총계를 기준으로 계산됩니다.<br />
+          · 낮병동 입원환자는 포함하고, <b>중환자실·별도 병동으로 구분 운영하는 격리실</b> 입원환자는 제외합니다(요-51 마.(3)·바.(3)).<br />
+          · 환자 수는 <b>전전분기 마지막 월 15일 ~ 전분기 마지막 월 14일</b> 평균으로 산정합니다.</p>
+      </section>
+    </section>
+
+    <!-- 기준 근거 -->
     <section class="card basis">
-      <details open>
+      <details>
         <summary>적용 기준 · 근거 (펼치기/접기)</summary>
         <div class="basis-body">
-          <h4>0) 근거 고시 — 보건복지부 고시 제2019-183호</h4>
-          <p><b>「요양급여의 적용기준 및 방법에 관한 세부사항」</b>(2019.8.22. 발령 · 간호인력 확보수준에 따른 입원료 차등 개선 규정은 <b>2020.1.1. 적용</b>) Ⅵ. 요양병원 제3부 <b>요-51 요양병원 입원료</b> — 「간호인력 확보수준에 따른 요양병원 입원료 차등적용 관련 기준」 <b>나.1)~6) · 다.1)~2)</b>.</p>
-          <table class="mini">
-            <tr><th>조문</th><th>기준</th><th>이 도구의 처리</th></tr>
-            <tr><td>나.1)</td><td>간호인력 = 입원환자 간호업무를 <b>전담</b>하는 간호사 + 그 업무를 보조하는 간호조무사</td><td>직종 구분(간호사·간호조무사)</td></tr>
-            <tr><td>나.2)</td><td>비전담(간호감독·전임노조·가정간호·호스피스 등), 일반병상·특수병상 순환·파견(PRN 포함), 특수병상 중 <b>중환자실·격리실·인공신장실·물리치료실</b>, 외래 근무자 제외 / <b>연속적 부재기간 16일 이상</b>은 그 기간 제외</td><td>담당업무 키워드 자동 감지 · 장기휴가 선택</td></tr>
-            <tr><td>나.3)</td><td>계약직·단시간은 「기간제 및 단시간근로자 보호 등에 관한 법률」 제17조(근로조건 서면명시) 준수, <b>계약직은 3개월 이상</b> 고용계약 시 산정</td><td>기간제 행의 확인 항목으로 표시</td></tr>
-            <tr><td>나.4)</td><td>단시간 근무 <b>간호사</b>(휴게 제외 월평균 40시간 미만) 6구간 0.4~0.9인, 의료취약지역 0.5~1.0인. <b>단, 계약직 간호사를 고용하면 정규직 간호사 의무고용비율 100분의 80</b></td><td>계약 주시간으로 구간 판정</td></tr>
-            <tr><td>나.5)</td><td>전일제(월평균 40시간 이상)는 <b>1인</b>. 다만 <b>계약직 간호조무사는 전일제인 경우에만 3인을 2인(0.667)</b>으로 산정</td><td>간호사 1.0인 · 계약직 조무사 0.667인</td></tr>
-            <tr><td>나.6)</td><td><b>출산휴가자 대체 간호사</b>는 월평균 40시간 이상이면 1인</td><td>대체자 행 1.0인</td></tr>
-            <tr><td>다.1)</td><td>환자수·간호인력수는 전전분기 마지막 월 15일~전분기 마지막 월 14일 평균(재직일수 기준, 소수점 셋째자리 반올림)</td><td>직전 분기 평균 입력 전제</td></tr>
-            <tr><td>다.2)</td><td>별지 제6호 서식 산정현황 통보서를 매분기 말 <b>16~20일</b> 심평원 제출, <b>미제출은 6등급</b>, 인력 현황 변경 시 즉시 제출</td><td>신고 일정 안내</td></tr>
-          </table>
+          <h4>0) 근거 고시 — 요양병원 입원료 차등제</h4>
+          <p><b>「건강보험 행위 급여·비급여 목록표 및 급여 상대가치점수」 제3편 요양병원 제3부 [산정지침] 4.</b> — <b>마.</b> 의사인력확보수준, <b>바.</b> 간호인력확보수준, <b>사.</b> 18:1 감산, <b>아.</b> 필요인력 확보 별도보상. 간호인력 세부 기준(나.1)~6)·다.1)~2))은 보건복지부 고시 <b>제2019-183호</b>(2020.1.1. 적용)를 그대로 사용합니다.</p>
+          <p>요양병원입원료(요-51) 소정점수 <b>270.04점</b>, 2026년 기준 점수당 단가 84.2원 적용 시 1일 <b>22,737원</b>이 가감 100%의 기준입니다(이 도구의 ‘1인 1일 입원료’ 기본값).</p>
 
-          <h4>1) 등급 구간 — 「건강보험 행위 급여·비급여 목록표 및 급여 상대가치점수」 제3편 제3부 [산정지침] 4.바(2)·(4)·(5)</h4>
+          <h4>1) 의사인력 확보수준 — 마.(2)·(4) · 4등급</h4>
           <table class="mini">
-            <tr><th>등급</th><th>환자 수 ÷ 간호인력 수</th><th>요양병원입원료 가산</th></tr>
-            <tr><td>1등급</td><td>4.5 : 1 미만</td><td>소정점수 +60%</td></tr>
-            <tr><td>2등급</td><td>4.5 ~ 5 : 1</td><td>+50%</td></tr>
-            <tr><td>3등급</td><td>5 ~ 5.5 : 1</td><td>+35%</td></tr>
-            <tr><td>4등급</td><td>5.5 ~ 6 : 1</td><td>+20%</td></tr>
-            <tr><td>5등급</td><td>6 ~ 6.5 : 1</td><td>가산 없음</td></tr>
-            <tr><td>6등급</td><td>6.5 : 1 이상</td><td>−50%</td></tr>
+            <tr><th>등급</th><th>환자 수 ÷ 상근 의사 수</th><th>전문의 비율</th><th>가산</th></tr>
+            <tr><td>1등급</td><td>35:1 이하</td><td>50% 이상</td><td>+13%</td></tr>
+            <tr><td>2등급</td><td>35:1 이하</td><td>50% 미만</td><td>+5%</td></tr>
+            <tr><td>3등급</td><td>35:1 초과 ~ 40:1 이하</td><td>—</td><td>가산 없음</td></tr>
+            <tr><td>4등급</td><td>40:1 초과</td><td>—</td><td>−50%</td></tr>
           </table>
-          <p>간호인력 = 입원환자 간호업무를 <b>전담</b>하는 간호사 + 이를 보조하는 간호조무사. 환자 수 ÷ <b>간호사</b> 수가 18:1을 넘으면 1~5등급도 입원료 15% 감산, 간호사가 인력의 2/3 이상이면 1일 2,000원 별도 가산.</p>
+          <ul>
+            <li>‘전문의 비율’은 「전문의의 수련 및 자격 인정 등에 관한 규정」 제3조에 따른 <b>전문과목 전문의</b>의 비율입니다. 2019년 개정 전에는 내과·가정의학과·신경과·일반외과·정형외과·신경외과·정신과·재활의학과 <b>8개 과목</b> 한정이었으나, 현행 고시는 <b>과목 제한 없이</b> 전문의로 계산합니다. (화면의 7개 과목 선택지는 요양병원 진료과목 실무 목록이며, ‘기타 전문과목’도 전문의로 집계됩니다.)</li>
+            <li>1·2등급 가산은 <b>상근 의사 1인 이상을 포함해 의사 수가 2인(소수점 반올림) 이상</b>인 병원에만 적용 — 마.(4)(마). 1인 병원은 3등급(가산 없음)으로 계산됩니다.</li>
+            <li>시간제·격일제 의사는 <b>주 3일 이상 + 주 20시간 이상</b>이면 0.5인, 기간제 의사는 근무조건이 정규직과 같고 <b>3개월 이상</b> 고용계약이면 1인. 분만휴가·16일 이상 장기유급휴가는 산정 제외입니다.</li>
+            <li>의사 수도 간호인력과 같은 산정기간의 <b>재직일수 평균</b>으로 계산합니다.</li>
+          </ul>
 
-          <h4>2) 1인 인정 조건 — 실근무(휴게 제외) 월평균 주 40시간 (요-51 나.5))</h4>
+          <h4>2) 간호인력 확보수준 — 바.(2)·(4) · 6등급</h4>
+          <table class="mini">
+            <tr><th>등급</th><th>환자 수 ÷ 간호인력 수</th><th>가산</th></tr>
+            <tr><td>1등급</td><td>4.5:1 미만</td><td>+60%</td></tr>
+            <tr><td>2등급</td><td>4.5 ~ 5:1</td><td>+50%</td></tr>
+            <tr><td>3등급</td><td>5 ~ 5.5:1</td><td>+35%</td></tr>
+            <tr><td>4등급</td><td>5.5 ~ 6:1</td><td>+20%</td></tr>
+            <tr><td>5등급</td><td>6 ~ 6.5:1</td><td>가산 없음</td></tr>
+            <tr><td>6등급</td><td>6.5:1 이상</td><td>−50%</td></tr>
+          </table>
+          <p>1~5등급 중 <b>환자 ÷ 간호사가 18:1을 초과</b>하면 입원료 소정점수의 <b>15% 감산</b>(바.(4)(사)), 1~5등급 중 <b>간호사 비율이 2/3 이상</b>이면 <b>1일 2,000원 별도 가산</b>(바.(5)).</p>
+
+          <h4>3) 1인 인정 조건 — 실근무(휴게 제외) 월평균 주 40시간</h4>
           <p>주 40시간 × 4.345주 ≒ <b>174시간</b>. 월 일수로 보면 28일 160시간 · 30일 171시간 · 31일 177시간. 근로계약서(휴게시간) + 근무표(근무일수·연차) + 출퇴근기록(지문)을 대조해 실제 근무시간으로 판정합니다.</p>
-          <p>예) 하루 8시간이면 월 22일, 하루 10시간 40분이면 월 17일(연차 포함)이 필요. 격일 나이트(월 15일)는 8시간 기준 120시간으로 크게 미달.</p>
-
-          <h4>3) 단시간·기간제 인정 비율 — 요-51 나.3)~6)</h4>
           <ul>
-            <li>단시간 <b>간호사</b>(나.4): 16~20h 0.4 · 20~24h 0.5 · 24~28h 0.6 · 28~32h 0.7 · 32~36h 0.8 · 36~40h 0.9 · 40h 이상 1.0 (의료취약지역 0.5~1.0)</li>
-            <li>단시간 <b>계약직</b> 간호사는 나.3)의 3개월 이상 계약·근로조건 서면명시와 나.4) 단서의 <b>정규직 간호사 80% 의무고용비율</b>을 함께 충족해야 인정</li>
-            <li><b>계약직(기간제) 간호사</b>가 전일제(월평균 40시간 이상)면 <b>1.0인</b> — 나.5). 2019년 개정 전(임시직 40시간 이상 = 0.8인) 기준은 제2019-183호로 개정되어 현행은 1.0인</li>
-            <li><b>계약직 간호조무사</b>는 전일제(월평균 40시간 이상)인 경우에만 3인을 2인(0.667)으로 산정 — 나.5) 단서. 40시간 미만은 미인정</li>
+            <li>단시간 <b>간호사</b>: 16~20h 0.4 · 20~24h 0.5 · 24~28h 0.6 · 28~32h 0.7 · 32~36h 0.8 · 36~40h 0.9 · 40h 이상 1.0</li>
+            <li><b>계약직(기간제) 간호사</b> 전일제 = 1.0인 · <b>계약직 간호조무사</b>는 전일제일 때만 3인을 2인(0.667)으로 산정</li>
             <li>단시간 간호조무사는 부분 인정 규정이 없어 원칙적으로 미인정</li>
+            <li>소독·멸균·외래·약제(조제)·물리치료·인공신장·중환자실·격리실·순환·파견 등 <b>겸직</b>은 전담 인정 불가</li>
           </ul>
 
-          <h4>4) 전담에서 빠지는 인력 (겸직·순환·장기부재) — 요-51 나.2)</h4>
+          <h4>4) 필요인력 확보 별도보상 — 아.(1)·(2)</h4>
+          <p>약사가 <b>상근</b>하고, 보건의료정보관리사(의무기록사)·방사선사·임상병리사·물리치료사·사회복지사 중 <b>상근자가 1명 이상인 직종이 4개 이상</b>이면 <b>1일 1,710원</b>을 별도 산정합니다. 약사는 환자 수 200명 미만이면 <b>주 16시간 이상</b> 근무도 산정 가능하며, 물리치료실·임상병리실·방사선실과 <b>실제 사용 가능한 장비</b>를 갖춘 기관에 한합니다.</p>
+
+          <h4>5) 산정기간·신고 일정 — 다.1)·다.2)</h4>
+          <table class="mini">
+            <tr><th>적용 분기</th><th>산정기간(전전분기 15일 ~ 전분기 14일)</th><th>신고</th></tr>
+            <tr><td>1분기</td><td>전년 9/15 ~ 12/14</td><td>12/16~20</td></tr>
+            <tr><td>2분기</td><td>전년 12/15 ~ 3/14</td><td>3/16~20</td></tr>
+            <tr><td>3분기</td><td>3/15 ~ 6/14</td><td>6/16~20</td></tr>
+            <tr><td>4분기</td><td>6/15 ~ 9/14</td><td>9/16~20</td></tr>
+          </table>
+          <p>환자수·의사수·간호인력수 모두 같은 산정기간의 평균(재직일수 기준, 소수점 셋째자리 반올림)으로 계산합니다. 별지 제6호 서식 산정현황 통보서를 매분기 말 <b>16~20일</b> 보건의료자원통합신고포털(hurb.or.kr)로 제출하며, <b>미제출은 최저 등급</b>입니다.</p>
+
+          <h4>6) 이 도구가 계산하지 않는 것</h4>
           <ul>
-            <li>간호감독·간호부장·전임노조·가정간호·호스피스 등 환자간호 비전담</li>
-            <li>일반병동과 외래 등 특수부서 <b>순환·파견(PRN)</b>, 외래 근무자</li>
-            <li>중환자실·격리실·인공신장실·물리치료실 근무자</li>
-            <li>소독·멸균·약제(조제) 보조 등 다른 업무를 <b>병행</b>한 인력 — 주 2~3회 30분 미만이어도 제외된 판례 다수</li>
-            <li>연속 부재 16일 이상(그 기간 제외), 분만휴가·1개월 이상 장기 유급휴가 — 출산휴가 <b>대체 간호사</b>는 월평균 40시간 이상이면 1인 인정(나.6))</li>
+            <li>입원기간에 따른 감액(181일째 95% · 271일째 90% · 361일째 85%), 9인 이상 병실 70%</li>
+            <li>적정성 평가 연계 <b>질지원금</b>(상위 10% +20% · 상위 30% +10% · 4등급 이상+5점 향상 +5%)과 하위 5% 환류 배제</li>
+            <li>의료기관 인증 미신청·인증조사 미협조 시 가산 배제, 신규개설 병원의 기본등급 적용</li>
+            <li>소아 가산, 정액수가(환자군·임종실) 개별 산정</li>
           </ul>
-
-          <h4>5) 산정 기간·신고 일정 — 요-51 다.1)·다.2)</h4>
-          <p>환자수는 전전분기 마지막 월 15일~전분기 마지막 월 14일 평균, 간호인력수는 같은 기간 재직일수 평균(각 소수점 셋째자리 반올림). 별지 제6호 서식 산정현황 통보서를 매분기 말 <b>16~20일</b> 보건의료자원통합신고포털(hurb.or.kr)로 제출하며, <b>미제출은 6등급</b>입니다. 제출기간을 도과해도 적용분기 전일까지 부득이한 사유를 소명하면 확인된 등급을 적용하고, 인력 현황이 바뀌면 즉시 제출합니다.</p>
 
           <h4>참고 자료</h4>
           <ul class="links">
-            <li><a href="https://www.hira.or.kr/bbsDummy.do?brdBltNo=7483&brdScnBltNo=4&pageIndex=1&pgmid=HIRAA020002000100" target="_blank" rel="noopener">심평원 공지 — 보건복지부 고시 제2019-183호 「요양급여의 적용기준 및 방법에 관한 세부사항」 일부개정 (2019.8.26)</a></li>
-            <li><a href="https://m.blog.naver.com/nari0233/221645739265" target="_blank" rel="noopener">고시 제2019-183호 원문 — 요-51 나.1)~6)·다.1)~2) 조문 전문</a></li>
-            <li><a href="https://www.mediwelfare.com/news/articleView.html?idxno=4967" target="_blank" rel="noopener">의료&amp;복지뉴스 — 요양병원 간호인력 ‘실제 근무시간’ 점검 필수 (2026.11)</a></li>
-            <li><a href="https://www.mediwelfare.com/news/articleView.html?idxno=4940" target="_blank" rel="noopener">의료&amp;복지뉴스 — 주 40시간 미달 수억 환수 사례 (2026.10)</a></li>
-            <li><a href="https://www.mediwelfare.com/news/articleView.html?idxno=3762" target="_blank" rel="noopener">의료&amp;복지뉴스 — 소독업무 병행 간호인력은 간호등급 제외 (2024.01)</a></li>
-            <li><a href="https://check-app.docple-plus.com/sugabook/node/161" target="_blank" rel="noopener">2026년판 수가책 — 요양병원 입원료 차등제</a></li>
-            <li><a href="https://www.hira.or.kr/rc/insu/insuadtcrtr/InsuAdtCrtrPopup.do?brdBltNo=&brdScnBltNo=4&mtgHmeDd=20231211&mtgMtrRegSno=4&sno=1" target="_blank" rel="noopener">심평원 — 간호인력 확보수준에 따른 간호관리료 차등적용 기준</a></li>
+            <li><a href="https://check-app.docple-plus.com/sugabook/node/161" target="_blank" rel="noopener">2026년판 수가책 — 제3부 요양병원 [산정지침] 4. 마·바·사·아 (원문)</a></li>
+            <li><a href="https://www.hira.or.kr/ebooksc/ebook_654/ebook_654_202108110258146880.pdf" target="_blank" rel="noopener">심평원 「2021 요양병원 수가 실무교육자료」 — 의사 13%/5%(고시 제2021-59호, ’23.7.1 시행), 필요인력 1,710원</a></li>
+            <li><a href="https://www.hira.or.kr/bbsDummy.do?brdBltNo=47040&brdScnBltNo=4&pgmid=HIRAA010006011500" target="_blank" rel="noopener">심평원 FAQ — 필요인력은 ‘직종 4개 이상’(방사선사 2·물리치료사 3 = 2직종은 미달)</a></li>
+            <li><a href="https://www.mediwelfare.com/news/articleView.html?idxno=169" target="_blank" rel="noopener">의료&amp;복지뉴스 — 심평원 부당사례: 시간제·격일제 0.5인, 기간제 3개월, 장기휴가 제외</a></li>
+            <li><a href="https://mdtoday.co.kr/news/view/1065584944363675" target="_blank" rel="noopener">메디컬투데이(2021) — 의사 근무형태 거짓신고 부당청구 사례</a></li>
+            <li><a href="https://www.doctorsnews.co.kr/news/articleView.html?idxno=118733" target="_blank" rel="noopener">의협신문 — ‘상근의사’ 판단 기준 판례(주5일·40시간 상응 여부)</a></li>
+            <li><a href="https://www.hira.or.kr/bbsDummy.do?brdBltNo=7483&brdScnBltNo=4&pageIndex=1&pgmid=HIRAA020002000100" target="_blank" rel="noopener">심평원 공지 — 고시 제2019-183호 요-51 간호인력 차등제 개정</a></li>
+            <li><a href="https://www.mediwelfare.com/news/articleView.html?idxno=4967" target="_blank" rel="noopener">의료&amp;복지뉴스 — 간호인력 ‘실제 근무시간’ 점검 필수</a></li>
+            <li><a href="https://www.mediwelfare.com/news/articleView.html?idxno=3762" target="_blank" rel="noopener">의료&amp;복지뉴스 — 소독업무 병행 간호인력은 간호등급 제외</a></li>
+            <li><a href="https://cashdirection.kr/nursing-hospital-grade/" target="_blank" rel="noopener">요양병원 등급별 가감 — 270.04점 × 84.2원 = 22,737원(2026)</a></li>
           </ul>
           <p class="disclaimer">이 도구는 입력값 기반 <b>사전 점검·시뮬레이션</b>입니다. 실제 등급·환수 여부는 심평원 산정 기준과 현지 확인 결과에 따르며, 최종 판단은 전문가 검토가 필요합니다.</p>
         </div>
@@ -244,10 +463,16 @@
 
   <footer>
     <span>Thomas 연구소 · Piccolo</span>
-    <span>요양병원 컴플라이언스 MVP ①</span>
+    <span>요양병원 컴플라이언스 MVP v0.3</span>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+  window.addEventListener('error', function (e) {
+    var d = document.getElementById('errBar');
+    if (d) { d.style.display = 'block'; d.textContent = '스크립트 오류: ' + e.message + (e.lineno ? ' (line ' + e.lineno + ')' : ''); }
+  });
+</script>
 <script src="app.js"></script>
 </body>
 </html>
