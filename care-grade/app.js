@@ -300,9 +300,10 @@
   function nurseResultOf(people, ctx) {
     const rows = people.map((p) => ({ p, a: analyzeNurse(p, ctx) }));
     const sum = (fn) => rows.reduce((s, r) => s + fn(r), 0);
-    const claim = sum((r) => (r.a.ratio > 0 ? r.a.ratio : 0));
+    // 신고 기준 = 명단 인원을 그대로 1인씩 (재직기간·실근무·겸직 검증 전)
+    const claim = rows.filter((r) => r.a.ratio > 0).length;
     const real = sum((r) => r.a.recognized);
-    const rnClaim = rows.filter((r) => r.p.role === 'RN').reduce((s, r) => s + (r.a.ratio > 0 ? r.a.ratio : 0), 0);
+    const rnClaim = rows.filter((r) => r.p.role === 'RN' && r.a.ratio > 0).length;
     const rnReal = rows.filter((r) => r.p.role === 'RN').reduce((s, r) => s + r.a.recognized, 0);
     const pats = ctx.patients;
     const gClaim = claim > 0 ? gradeFor(pats / claim) : null;
@@ -362,9 +363,9 @@
 
   function doctorResultOf(ctx) {
     const rows = state.doctors.map((d) => ({ d, a: analyzeDoctor(d, ctx) }));
-    const claim = rows.reduce((s, r) => s + r.a.ratio, 0);
+    const claim = rows.filter((r) => r.a.ratio > 0).length;
     const real = rows.reduce((s, r) => s + r.a.recognized, 0);
-    const specClaim = rows.filter((r) => r.d.spec === 'specialist').reduce((s, r) => s + r.a.ratio, 0);
+    const specClaim = rows.filter((r) => r.d.spec === 'specialist' && r.a.ratio > 0).length;
     const specReal = rows.filter((r) => r.d.spec === 'specialist').reduce((s, r) => s + r.a.recognized, 0);
     const grade = docGradeOf(real > 0 ? ctx.patients / real : NaN, real > 0 ? specReal / real : 0, real);
     return { rows, claim, real, specClaim, specReal, grade };
@@ -759,7 +760,9 @@
     }
     if (nr.real > 0) {
       const share = nr.rnReal / nr.real * 100;
-      notes.push(`간호사 비율 ${fmt(share, 0)}% — 1~5등급 ${share >= 66.67 ? '이면 <b>1일 2,000원</b> 별도 가산 대상' : '2/3 미만이라 1일 2,000원 가산 해당 없음'}`);
+      notes.push(share >= 66.67
+        ? `간호사 비율 ${fmt(share, 0)}% — 1~5등급이면 <b>1일 2,000원</b> 별도 가산 대상`
+        : `간호사 비율 ${fmt(share, 0)}% — 2/3 미만이라 1일 2,000원 가산 해당 없음`);
     }
     side.innerHTML = notes.join('<br />');
     side.classList.toggle('show', notes.length > 0);
@@ -867,12 +870,12 @@
     const a = analyzeDoctor(d, ctxOf());
     const cell = tr.querySelector('[data-cell="status"]');
     let cls = 'ok';
-    let label = '상근 1.0인';
+    let label = '상근';
     if (a.status === 'out') { cls = 'ex'; label = '재직 없음'; }
     else if (a.status === 'leave') { cls = 'ex'; label = '장기부재 제외'; }
     else if (a.status === 'bad') { cls = 'bad'; label = '미인정'; }
-    else if (a.status === 'near') { cls = 'near'; label = '0.5인(상근 미달)'; }
-    else if (a.status === 'part') { cls = 'part'; label = '0.5인'; }
+    else if (a.status === 'near') { cls = 'near'; label = '상근 미달'; }
+    else if (a.status === 'part') { cls = 'part'; label = '시간제'; }
     const empTxt = a.ratio < 1 ? ` · 재직 ${a.empDays}일` : '';
     cell.innerHTML = `<span class="st ${cls}">${label} · ${fmt(a.recognized, 2)}인</span>
       <span class="st-reason">${a.spec ? '전문의' : '일반의'}${empTxt}</span>`;
@@ -1050,7 +1053,6 @@
     const box = $('#whatif');
     const baseNr = L.nr;
     const baseMoney = L.real;
-    const pieces = [];
 
     if (!state.nurses.length) {
       box.innerHTML = '<p class="empty">간호인력 명단이 없습니다. 샘플 데이터를 불러오면 회복 시나리오가 계산됩니다.</p>';
@@ -1065,6 +1067,23 @@
       <span>월 ${won(baseMoney.monthly)}원</span>
     </div>`;
 
+    const curG = baseNr.gReal;
+    const hints = otherHints(ctx, L);
+    const hintHTML = hints.length
+      ? `<div class="hint-block"><h4>다른 축에서 회복할 수 있는 것</h4><ul>${hints.map((h) => `<li><span>${h.icon}</span><div>${h.text}${h.money > 0 ? `<i>월 약 +${won(h.money)}원</i>` : ''}</div></li>`).join('')}</ul></div>`
+      : '';
+
+    if (!curG) {
+      box.innerHTML = header + '<div class="note-box show">입원환자 수(또는 인정 인원)가 0이라 등급을 계산할 수 없습니다. ‘입원환자’ 탭에서 환자 수를 입력하세요.</div>' + hintHTML;
+      renderUndo();
+      return;
+    }
+    if (curG === 1) {
+      box.innerHTML = header + '<div class="note-box show">✅ 이미 1등급(최고 등급)입니다 — 유지 관리가 목표입니다. 겸직·실근무 미달 인원이 생기면 곧바로 등급이 떨어집니다.</div>' + hintHTML;
+      renderUndo();
+      return;
+    }
+
     const singles = nurseFixesFor(state.nurses, ctx).map((f) => {
       const np = applyFixTo(state.nurses, f);
       const nr = nurseResultOf(np, ctx);
@@ -1074,19 +1093,16 @@
     singles.sort((a, b) => b.gain - a.gain || b.nr.real - a.nr.real);
 
     const combos = [];
-    const curG = baseNr.gReal;
-    if (curG && curG > 1) {
-      const targets = [];
-      if (curG > 2) targets.push(curG - 1);
-      targets.push(1);
-      targets.forEach((t) => {
-        const c = comboTarget(ctx, t, L.dr, L.sr);
-        if (!c.steps.length || !c.reached) return;
-        const sig = c.steps.map((s) => s.pid + ':' + s.kind + ':' + (s.days || 0)).join('|');
-        if (combos.some((x) => x.sig === sig)) return;
-        combos.push({ ...c, target: t, sig });
-      });
-    }
+    const targets = [];
+    if (curG > 2) targets.push(curG - 1);
+    targets.push(1);
+    targets.forEach((t) => {
+      const c = comboTarget(ctx, t, L.dr, L.sr);
+      if (!c.steps.length || !c.reached) return;
+      const sig = c.steps.map((s) => s.pid + ':' + s.kind + ':' + (s.days || 0)).join('|');
+      if (combos.some((x) => x.sig === sig)) return;
+      combos.push({ ...c, target: t, sig });
+    });
     combos.sort((a, b) => (a.target - b.target) || (a.steps.length - b.steps.length));
 
     const cards = [];
@@ -1109,10 +1125,10 @@
         gain: nextCombo.money.monthly - baseMoney.monthly,
       }));
     }
-    singles.slice(0, 3).forEach((s) => {
+    singles.slice(0, 3).forEach((s, i) => {
       cards.push(scenarioHTML({
-        title: '개별 조치 — 효과가 가장 큰 순서',
-        steps: [s.fix], beforeG: baseNr.gReal, afterG: s.nr.gReal,
+        title: `개별 조치 대안 ${i + 1}`,
+        steps: [s.fix], beforeG: curG, afterG: s.nr.gReal,
         beforeR: ctx.patients / (baseNr.real || NaN), afterR: ctx.patients / (s.nr.real || NaN),
         beforeN: baseNr.real, afterN: s.nr.real,
         gain: s.gain,
@@ -1123,17 +1139,10 @@
     if (!cards.length) {
       const need = (g) => ctx.patients / GRADE_MAX[g];
       const lines = [];
-      if (curG && curG > 1) {
-        lines.push(`${curG - 1}등급까지 인정 <b>${fmt(need(curG - 1), 2)}인</b> 필요 (현재 ${fmt(baseNr.real, 2)}인 → ${fmt(Math.max(0, need(curG - 1) - baseNr.real), 2)}인 부족)`);
-      }
-      if (curG && curG > 1) lines.push(`1등급까지 인정 <b>${fmt(need(1), 2)}인</b> 필요 (현재 ${fmt(baseNr.real, 2)}인)`);
+      lines.push(`${curG - 1}등급까지 인정 <b>${fmt(need(curG - 1), 2)}인</b> 필요 (현재 ${fmt(baseNr.real, 2)}인 → ${fmt(Math.max(0, need(curG - 1) - baseNr.real), 2)}인 부족)`);
+      lines.push(`1등급까지 인정 <b>${fmt(need(1), 2)}인</b> 필요 (현재 ${fmt(baseNr.real, 2)}인)`);
       empty = `<div class="note-box show">명단 안에서 시간·겸직을 고쳐 회복할 수 있는 인원이 없습니다. 신규 채용이 필요합니다.<br />${lines.join('<br />')}</div>`;
     }
-
-    const hints = otherHints(ctx, L);
-    const hintHTML = hints.length
-      ? `<div class="hint-block"><h4>다른 축에서 회복할 수 있는 것</h4><ul>${hints.map((h) => `<li><span>${h.icon}</span><div>${h.text}${h.money > 0 ? `<i>월 약 +${won(h.money)}원</i>` : ''}</div></li>`).join('')}</ul></div>`
-      : '';
 
     box.innerHTML = header + (cards.length ? `<div class="sc-list">${cards.join('')}</div>` : empty) + hintHTML;
     renderUndo();
