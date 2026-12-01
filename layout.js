@@ -72,7 +72,7 @@
         <line x1="60" y1="62" x2="45" y2="53"/>
         <line x1="60" y1="62" x2="75" y2="53"/>
       </g>
-      <ellipse cx="60" cy="60" rx="22" ry="17" fill="#cdbb9c" stroke="#b09e80" stroke-width="1.2"/>
+      <ellipse cx="60" cy="60" rx="22" ry="17" fill="#c9b48e" stroke="#a99471" stroke-width="1.2"/>
       <path d="M38 48 Q60 20 82 48" fill="none" stroke="#b09e80" stroke-width="12" stroke-linecap="round"/>
       <path d="M41 45 Q60 24 79 45" fill="none" stroke="#c8b897" stroke-width="4" stroke-linecap="round" opacity=".9"/>
       <ellipse cx="62" cy="66" rx="30" ry="18" fill="${SHADOW}" opacity=".5"/>
@@ -191,8 +191,8 @@
       <rect x="100" y="8" width="4" height="66" fill="#b8913f" opacity=".65"/>
       <rect x="52" y="38" width="4" height="16" rx="2" fill="#c9a25b"/>`,
     rug: `
-      <rect x="6" y="20" width="108" height="52" rx="14" fill="#cfb489"/>
-      <rect x="14" y="27" width="92" height="38" rx="10" fill="none" stroke="#b99b6f" stroke-width="2"/>`,
+      <rect x="6" y="20" width="108" height="52" rx="14" fill="#c2a374"/>
+      <rect x="14" y="27" width="92" height="38" rx="10" fill="none" stroke="#a98a5e" stroke-width="2"/>`,
     beanbag: `
       <ellipse cx="60" cy="78" rx="30" ry="6" fill="${SHADOW}"/>
       <ellipse cx="60" cy="56" rx="32" ry="25" fill="#dfc064"/>
@@ -259,8 +259,8 @@
     { kind: 'stand', x: 26, y: 83, rot: 0, room: 'music' },
     { kind: 'desk_dual', x: 32, y: 72, rot: 0, room: 'music' },
     { kind: 'chair', x: 33, y: 78, rot: 180, room: 'music' },
-    { kind: 'desk_dual', x: 43, y: 80, rot: 0, room: 'music' },
-    { kind: 'chair', x: 44, y: 86, rot: 180, room: 'music' },
+    { kind: 'desk_dual', x: 42, y: 78, rot: 0, room: 'music' },
+    { kind: 'chair', x: 43, y: 84, rot: 180, room: 'music' },
     /* 연구소 */
     { kind: 'rug', x: 57, y: 50, rot: 0, room: 'work' },
     { kind: 'desk_dual', x: 51, y: 47, rot: 0, room: 'work' },
