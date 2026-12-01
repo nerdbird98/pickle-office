@@ -1,7 +1,11 @@
 /* =========================================================
    요양병원 간호등급 시뮬레이터 — 실근무 174시간 · 겸직 3단 대조
-   기준: 요양급여비용 산정지침(요양병원 입원료 · 간호인력확보수준에 따른 차등제),
-        「요양급여의 적용기준 및 방법에 관한 세부사항」(복지부 고시)
+   근거: 보건복지부 고시 제2019-183호(2019.8.22. 발령, 2020.1.1. 적용)
+        「요양급여의 적용기준 및 방법에 관한 세부사항」Ⅵ. 요양병원
+        제3부 요-51 요양병원 입원료 — 「간호인력 확보수준에 따른
+        요양병원 입원료 차등적용 관련 기준」 나.1)~6) · 다.1)~2)
+        + 「건강보험 행위 급여·비급여 목록표 및 급여 상대가치점수」
+        제3편 제3부 [산정지침] 4.바(2)~(5) (등급 구간·가산율)
    ========================================================= */
 (() => {
   'use strict';
@@ -16,8 +20,9 @@
     '31': { days: 31, hours: 177, label: '31일 · 177시간' },
   };
   const GRADE_PCT = { 1: 60, 2: 50, 3: 35, 4: 20, 5: 0, 6: -50 };
+  // 요-51 나.2) 제외 대상 + 실무에서 전담 인정이 부정되는 겸직 표기
   const DUTY_KEYS = ['소독', '멸균', '외래', '약제', '조제', '물리치료', '인공신장', '순환', '파견',
-    '간호부장', '간호감독', '집중치료', '중환자실', '행정', '원무', '홍보', '임상실습', 'PRN', 'prn'];
+    '간호부장', '간호감독', '집중치료', '중환자실', '격리', '행정', '원무', '홍보', '임상실습', 'PRN', 'prn'];
   const STORE_KEY = 'care-grade-v1';
 
   /* ---------------- 상태 ---------------- */
@@ -77,6 +82,8 @@
 
     const dutyHit = DUTY_KEYS.find((k) => String(p.duty || '').includes(k)) || '';
     const longLeave = p.longLeave || '';
+    // 요-51 나.6) 출산휴가자 대체 간호사
+    const maternitySub = /출산|분만|대체/.test(String(p.duty || ''));
     const clockGap = clock > 0 ? plan - clock : 0;
 
     const reasons = [];
@@ -86,7 +93,7 @@
     if (longLeave) {
       status = 'leave';
       reasons.push(`장기휴가(${longLeaveLabel(longLeave)}) — 산정 대상 제외`);
-      fixes.push('대체 간호사를 투입하면 계약기간과 무관하게 1인 인정');
+      fixes.push('대체 간호사를 투입하면 월평균 40시간 이상 1인 인정(출산휴가 대체는 요-51 나.6))');
     } else if (dutyHit) {
       status = 'duty';
       reasons.push(`‘${dutyHit}’ 겸직 표기 — 전담 인정 불가`);
@@ -97,7 +104,7 @@
       fixes.push('근무일수·시간을 입력했는지 확인');
     } else if (p.role === 'RN' && p.emp === 'part') {
       status = 'part';
-      reasons.push(`단시간 계약 주 ${fmt(contract)}h — 월 ${fmt(judged)}h, 단시간 구간으로 인정`);
+      reasons.push(`단시간 계약 주 ${fmt(contract)}h — 월 ${fmt(judged)}h, 요-51 나.4) 단시간 구간 인정`);
       fixes.push('계약 시간을 주 40시간으로 올리면 1인 인정(0.1씩 상향)');
     } else if (judged < ctx.hours - 3) {
       status = 'short';
@@ -126,8 +133,10 @@
         if (!recognized) fixes.push('간호조무사는 부분 인정 규정이 없어 40시간 충족 필요');
       } else if (p.emp === 'temp') {
         recognized = judged >= ctx.hours && weekly >= 39.5 ? 2 / 3 : 0;
-        reasons.push(recognized ? '임시직 — 3인을 2인(0.667)으로 산정' : '임시직 40시간 미달 — 미인정');
-        if (recognized) fixes.push('3개월 이상 고용계약·4대보험 가입 요건 확인');
+        reasons.push(recognized
+          ? '계약직 간호조무사 전일제 — 3인을 2인(0.667)으로 산정'
+          : '계약직 간호조무사 40시간 미달 — 미인정');
+        if (recognized) fixes.push('계약 3개월 이상·근로조건 서면명시(기간제법 제17조) 확인 — 요-51 나.3)·나.5) 단서');
         else fixes.push('주 40시간 충족 또는 정규직 전환');
       } else {
         recognized = 0;
@@ -136,7 +145,12 @@
       }
     }
     if (isRN && p.emp === 'temp' && recognized >= 1) {
-      reasons.push('기간제 간호사 — 계약 3개월 이상·4대보험 요건 및 개정 기준(임시직 0.8 적용) 확인 필요');
+      if (maternitySub) {
+        reasons.push('출산휴가 대체 간호사 — 요-51 나.6) 월평균 40시간 이상 1인 산정');
+      } else {
+        reasons.push('계약직 간호사 전일제 — 요-51 나.5) 1인 산정');
+        fixes.push('나.3) 계약 3개월 이상·근로조건 서면명시, 나.4) 단서 정규직 간호사 80% 비율 유지 확인');
+      }
     }
 
     return { plan, judged, weekly, shortfall, status, dutyHit, longLeave, clock, clockGap, recognized, reasons, fixes };
