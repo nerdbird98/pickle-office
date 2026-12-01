@@ -270,10 +270,10 @@ body.locked .toast{display:none}
 .pin{
   position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
   display:inline-flex;align-items:center;gap:6px;
-  background:rgba(255,253,247,.94);border:1px solid #ecdcc4;border-radius:999px;
+  background:linear-gradient(165deg,#fffdf8,#fdf4e6);border:1px solid #e4cfae;border-radius:999px;
   padding:7px 9px 7px 8px;font-size:clamp(10px,2.4vw,13px);font-weight:800;
-  color:#4b3826;white-space:nowrap;letter-spacing:-.3px;
-  box-shadow:0 4px 12px rgba(90,60,30,.18);
+  color:#3f2e1e;white-space:nowrap;letter-spacing:-.3px;
+  box-shadow:0 5px 14px rgba(90,60,30,.26);
   transition:transform .16s, box-shadow .16s;
   backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
 }
@@ -283,7 +283,7 @@ body.locked .toast{display:none}
   width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:var(--green);
   box-shadow:0 0 0 3px rgba(63,156,104,.16);
 }
-.pin.empty{opacity:.82}
+.pin.empty{opacity:.95}
 .pin-count{
   font-style:normal;font-size:.82em;font-weight:800;color:#8a6c4c;
   background:#f6e9d5;border-radius:999px;padding:1px 6px;min-width:17px;text-align:center;
