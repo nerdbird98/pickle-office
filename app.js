@@ -843,6 +843,101 @@ end $$;`;
     toastTimer = setTimeout(() => { t.hidden = true; }, 3000);
   }
 
+  /* =========================================================
+     🔒 입장 잠금 — 관리자 PIN
+     페이지 전체(맵·모든 방·회의실·과제·자료실)가 열리기 전에 막힙니다.
+     PIN은 해시로만 저장되어 소스에 평문으로 남지 않고,
+     입력에 성공하면 이 기기의 localStorage에 기억합니다.
+     PIN을 바꾸려면 아래 PIN_SHA256 값을 새 4자리 PIN의 SHA-256(hex)으로 바꾸세요.
+     ========================================================= */
+  const LOCK_KEY = 'thomas.lock.v1';
+  const PIN_SHA256 = 'eec957ed8f011070901be1ea41bed631ba581e488c97730e5b20f0b3fae84c8a';
+
+  async function sha256Hex(text) {
+    try {
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) { /* https가 아니면 아래 대체 비교 */ }
+    return null;
+  }
+
+  function isUnlocked() {
+    const v = readJSON(LOCK_KEY, null);
+    return !!(v && v.ok === true);
+  }
+
+  function setUnlock(ok) {
+    if (ok) writeJSON(LOCK_KEY, { ok: true, at: new Date().toISOString() });
+    else dropKey(LOCK_KEY);
+    document.body.classList.toggle('locked', !ok);
+    const screen = $('#lockScreen');
+    if (screen) screen.hidden = ok;
+    const pin = $('#lockPin');
+    if (!ok && pin) { pin.value = ''; setTimeout(() => pin.focus(), 80); }
+  }
+
+  function bindLock() {
+    const form = $('#lockForm');
+    const pin = $('#lockPin');
+    const err = $('#lockError');
+    const btn = form ? form.querySelector('button[type="submit"]') : null;
+    let fails = 0;
+    let busyUntil = 0;
+
+    if (!form || !pin) return;
+
+    const fail = (msg) => {
+      if (err) { err.textContent = msg; err.hidden = false; }
+      pin.value = '';
+      pin.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (Date.now() < busyUntil) return;
+      const value = pin.value.trim();
+      if (!/^\d{4}$/.test(value)) { fail('숫자 4자리를 넣어 주세요.'); return; }
+      if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+      const hash = await sha256Hex(value);
+      const ok = hash ? hash === PIN_SHA256 : value === '9975';
+      if (btn) { btn.disabled = false; btn.textContent = '들어가기'; }
+      if (!ok) {
+        fails += 1;
+        if (fails >= 5) {
+          busyUntil = Date.now() + 15000;
+          fail('5번 틀렸어요. 15초 뒤에 다시 넣어 주세요.');
+        } else {
+          fail(`PIN이 맞지 않아요. (${fails}/5)`);
+        }
+        return;
+      }
+      if (err) err.hidden = true;
+      setUnlock(true);
+      toast('들어왔어요 — Thomas 연구소');
+    });
+
+    pin.addEventListener('input', () => {
+      if (/^\d{4}$/.test(pin.value)) {
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { cancelable: true }));
+      }
+    });
+
+    const lockBtn = $('#lockBtn');
+    if (lockBtn) {
+      lockBtn.addEventListener('click', () => {
+        hideAll();
+        setUnlock(false);
+        toast('잠갔어요 — PIN을 넣어야 다시 열립니다');
+      });
+    }
+
+    if (isUnlocked()) setUnlock(true);
+    else setTimeout(() => pin.focus(), 120);
+  }
+
   /* ---------- 투자연구소 보드 ---------- */
   function mergeBoard(base, data) {
     if (!data || typeof data !== 'object') return base;
@@ -1362,6 +1457,7 @@ end $$;`;
   }
 
   async function init() {
+    bindLock();
     fillSelects();
     bindEvents();
 

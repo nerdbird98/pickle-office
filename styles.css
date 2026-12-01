@@ -84,6 +84,42 @@ a{color:var(--wood)}
   color:#2f7c52;background:#eaf7ee;border-color:#c6e6d2;
 }
 .badge:active{transform:scale(.97)}
+.top-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.badge.lock-btn{color:#8a6231;background:linear-gradient(160deg,#fff8ea,#f4e4c8);border-color:#e4cfab;font-weight:800}
+
+/* ---------- 🔒 입장 잠금 ---------- */
+body.locked{overflow:hidden}
+body.locked .app{visibility:hidden}
+body.locked .toast{display:none}
+.lock-screen{
+  position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:22px;
+  background:
+    radial-gradient(900px 460px at 50% -6%, #fdf8ee 0%, #f4e7d2 52%, #e9d7ba 100%);
+}
+.lock-screen[hidden]{display:none}
+.lock-card{
+  width:min(352px,100%);text-align:center;
+  background:linear-gradient(170deg,#fffdf8,#fbf4e6);
+  border:1px solid var(--line);border-radius:22px;
+  padding:26px 20px 19px;box-shadow:0 18px 44px rgba(124,88,52,.16), inset 0 1px 0 #fff;
+}
+.lock-crown{
+  width:54px;height:54px;margin:0 auto 11px;border-radius:18px;display:grid;place-items:center;
+  font-size:27px;background:linear-gradient(160deg,#fff6e3,#f3e0c2);border:1px solid #ecd8b8;
+  box-shadow:inset 0 1px 0 #fff;
+}
+.lock-card h1{font-size:19px;font-weight:800;letter-spacing:-.6px;color:#4a3724}
+.lock-sub{margin-top:4px;font-size:12.5px;color:var(--muted);letter-spacing:-.2px}
+.lock-form{display:flex;gap:8px;margin-top:16px}
+.lock-pin{
+  flex:1;min-width:0;text-align:center;font-size:19px;font-weight:800;
+  letter-spacing:.42em;text-indent:.42em;padding:11px 8px;
+  border:1px solid var(--line);border-radius:12px;background:#fffdf8;color:var(--ink);
+}
+.lock-pin::placeholder{letter-spacing:.3em;color:#cdb99a}
+.lock-pin:focus{outline:none;border-color:#c9a97a;box-shadow:0 0 0 3px rgba(201,137,44,.15)}
+.lock-error{margin-top:10px;font-size:11.5px;font-weight:800;color:var(--danger);letter-spacing:-.2px}
+.lock-foot{margin-top:14px;font-size:10.5px;line-height:1.5;color:#a4967f;letter-spacing:-.15px}
 
 /* ---------- 탭 ---------- */
 .tabs{
@@ -597,6 +633,7 @@ code{background:#f2e6d3;border-radius:6px;padding:1px 5px;font-size:.92em}
   .brand h1{font-size:17.5px}
   .crown{width:40px;height:40px;font-size:20px;border-radius:13px}
   .badge{padding:7px 10px;font-size:11.5px}
+  .top-actions{gap:5px}
   .tabs{grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:10px}
   .tab{padding:9px 2px;font-size:12px}
   .card{padding:14px 14px;border-radius:19px}
