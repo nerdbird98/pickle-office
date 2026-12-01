@@ -23,7 +23,7 @@
     work: { name: '연구소', icon: '💻', desc: '각자 맡은 연구과제를 처리하는 방' },
     lounge: { name: '라운지', icon: '☕', desc: '잠깐 쉬며 근황을 나누는 방' },
     invest: { name: '투자연구소', icon: '📈', desc: '금융 차트와 응모·추첨 현황을 칠판에 붙여 두고 보는 방' },
-    music: { name: '음악교재연구방', icon: '🎼', desc: '듀얼모니터 책상 2개 · 피아노 · 바이올린 · 보면대가 있는 악보·교재 연구방' },
+    music: { name: '음악교재연구방', icon: '🎼', desc: '투자연구소 옆에 증축한 방 — 듀얼모니터 책상 2개 · 피아노 · 바이올린 · 보면대' },
   };
   const ROOM_ORDER = ['command', 'meeting', 'work', 'lounge', 'invest', 'music'];
 
@@ -1110,15 +1110,15 @@ end $$;`;
      ========================================================= */
   function musicRoomHTML() {
     const seats = [
-      { no: '1', icon: '🖥️', title: '책상 1 · 교재 편집석', desc: '모니터 2대 — 악보·교재 원고를 나란히 띄워 놓고 작업' },
-      { no: '2', icon: '🖥️', title: '책상 2 · 레슨 자료석', desc: '모니터 2대 — 레슨 영상과 악보 PDF를 함께 확인' },
-      { no: '3', icon: '🎹', title: '피아노', desc: '업라이트 피아노 1대 — 화성·반주를 직접 짚어 보기' },
-      { no: '4', icon: '🎻', title: '바이올린 · 보면대', desc: '바이올린과 활, 악보를 걸어 두는 보면대' },
+      { icon: '🖥️', title: '책상 1 · 교재 편집석', desc: '모니터 2대 — 악보·교재 원고를 나란히 띄워 놓고 작업' },
+      { icon: '🖥️', title: '책상 2 · 레슨 자료석', desc: '모니터 2대 — 레슨 영상과 악보 PDF를 함께 확인' },
+      { icon: '🎹', title: '피아노', desc: '업라이트 피아노 1대 — 화성·반주를 직접 짚어 보기' },
+      { icon: '🎻', title: '바이올린 · 보면대', desc: '바이올린과 활, 악보를 걸어 두는 보면대' },
     ];
     return `
       <figure class="room-scene">
-        <img src="assets/music-room.jpg?v=1" alt="음악교재연구방 — 듀얼모니터가 올라간 책상 2개, 피아노, 바이올린, 보면대, 악보 책장" loading="lazy" />
-        <figcaption>🎼 음악교재연구방 — 듀얼모니터 책상 2개 · 피아노 1대 · 바이올린 · 보면대</figcaption>
+        <img src="assets/music-room.jpg?v=2" alt="음악교재연구방 — 듀얼모니터가 올라간 책상 2개, 피아노, 바이올린, 보면대" loading="lazy" />
+        <figcaption>🎼 음악교재연구방 — 투자연구소 옆 증축 · 듀얼모니터 책상 2개 · 피아노 1대 · 바이올린 · 보면대</figcaption>
       </figure>
       <ul class="seat-grid">
         ${seats.map((s) => `
