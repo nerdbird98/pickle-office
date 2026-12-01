@@ -201,7 +201,8 @@
   /* ---------------- 간호인력 판정 ---------------- */
   function analyzeNurse(p, ctx) {
     const ratio = activeRatio(p.hire, p.quit, ctx.period);
-    const effHours = ctx.hours * ratio;
+    // 입력값은 ‘월 기준’ 근무일수·시간 → 시간 판정은 174h 기준, 재직비율은 인정 인원에만 반영
+    const effHours = ctx.hours;
     const daily = numOf(p.daily);
     const days = numOf(p.days);
     const leave = numOf(p.leave);
@@ -209,8 +210,7 @@
     const contract = numOf(p.contractWeek) || 40;
     const plan = daily * (days + leave);
     const judged = clock > 0 ? Math.min(plan, clock) : plan;
-    const weeksEff = Math.max(0.01, ctx.weeks * (ratio || 1));
-    const weekly = judged / weeksEff;
+    const weekly = judged / ctx.weeks;
     const shortfall = effHours - judged;
 
     const dutyHit = DUTY_KEYS.find((k) => String(p.duty || '').includes(k)) || '';
