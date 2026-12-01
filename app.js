@@ -1118,7 +1118,7 @@ end $$;`;
     ];
     return `
       <figure class="room-scene">
-        <img src="assets/music-room.jpg?v=4" alt="음악교재연구방 — 듀얼모니터가 올라간 책상 2개, 피아노, 바이올린, 보면대, 등받이 없는 스툴" loading="lazy" />
+        <img src="assets/music-room.jpg?v=5" alt="음악교재연구방 — 듀얼모니터가 올라간 책상 2개, 피아노, 바이올린, 보면대, 등받이 없는 스툴" loading="lazy" />
         <figcaption>🎼 음악교재연구방 — 투자연구소 옆 증축 · 듀얼모니터 책상 2개 · 피아노 1대 · 바이올린 · 보면대 · 등받이 없는 스툴</figcaption>
       </figure>
       <ul class="seat-grid">
