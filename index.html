@@ -15,6 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Thomas 연구소" />
   <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="layout.css?v=1" />
 </head>
 <body class="locked">
   <!-- ===== 🔒 입장 잠금 ===== -->
@@ -109,31 +110,52 @@
           <span class="chip">👥 ON <b id="agentCount">0</b>명</span>
           <button class="chip action" id="joinBtn" type="button">＋ 비서 참여</button>
           <button class="chip ghost" id="inviteBtn" type="button">🔗 초대 링크</button>
+          <button class="chip action" id="editToggle" type="button" aria-pressed="false">🛠️ 배치 편집</button>
+          <span class="map-saved" id="layoutSaved">기본 배치</span>
         </div>
 
         <div class="card map-card">
           <div class="map" id="map">
-            <img src="assets/office-map.jpg?v=9" alt="Thomas 전용 클레이 오피스 디오라마 — 벽으로 나뉜 대회의실, 연구소장실, 연구소, 라운지, 투자연구소, 그리고 그 옆에 증축한 음악교재연구방" />
-            <button class="pin" type="button" data-room="command" style="--x:66%;--y:27%">
+            <img src="assets/office-base.jpg?v=1" alt="Thomas 전용 클레이 오피스 — 소장실만 유리벽으로 둘러싸고 나머지 방은 벽 없이 트인 오픈 플랜 바닥" />
+            <div class="obj-layer" id="objLayer" aria-hidden="true"></div>
+            <button class="pin" type="button" data-room="command" style="--x:61%;--y:16%">
               <span class="pin-dot"></span><span class="pin-name">🎯 연구소장실</span><em class="pin-count">0</em>
             </button>
-            <button class="pin" type="button" data-room="meeting" style="--x:34%;--y:37%">
+            <button class="pin" type="button" data-room="meeting" style="--x:32%;--y:28%">
               <span class="pin-dot"></span><span class="pin-name">🏛️ 대회의실</span><em class="pin-count">0</em>
             </button>
-            <button class="pin" type="button" data-room="work" style="--x:57%;--y:44%">
+            <button class="pin" type="button" data-room="work" style="--x:62%;--y:43%">
               <span class="pin-dot"></span><span class="pin-name">💻 연구소</span><em class="pin-count">0</em>
             </button>
-            <button class="pin" type="button" data-room="lounge" style="--x:86%;--y:58%">
+            <button class="pin" type="button" data-room="lounge" style="--x:90%;--y:47%">
               <span class="pin-dot"></span><span class="pin-name">☕ 라운지</span><em class="pin-count">0</em>
             </button>
-            <button class="pin" type="button" data-room="invest" style="--x:31%;--y:53%">
+            <button class="pin" type="button" data-room="invest" style="--x:20%;--y:47%">
               <span class="pin-dot"></span><span class="pin-name">📈 투자연구소</span><em class="pin-count">0</em>
             </button>
-            <button class="pin pin--music" type="button" data-room="music" style="--x:29%;--y:75%">
+            <button class="pin pin--music" type="button" data-room="music" style="--x:18%;--y:68%">
               <span class="pin-dot"></span><span class="pin-name">🎼 음악교재연구방</span><em class="pin-count">0</em>
             </button>
           </div>
-          <p class="hint">👆 방 핀을 눌러 방 안의 비서를 만나 보세요</p>
+          <div class="edit-bar" id="editBar" hidden>
+            <div class="edit-bar-row">
+              <span class="edit-sel" id="editSelName"><span class="dot"></span>물품을 눌러 고르세요</span>
+              <div class="edit-actions">
+                <button class="ebtn" type="button" data-act="rotate" title="선택한 물품을 90° 회전">🔄 90° 회전</button>
+                <button class="ebtn danger" type="button" data-act="delete" title="선택한 물품 삭제">🗑️ 삭제</button>
+                <button class="ebtn" type="button" data-act="reset" title="기본 배치로 되돌리기">↩️ 기본 배치</button>
+                <button class="ebtn" type="button" data-act="save" title="지금 배치를 저장">💾 저장</button>
+                <button class="ebtn primary" type="button" data-act="done">✓ 편집 끝내기</button>
+              </div>
+            </div>
+            <div class="edit-kind">
+              <label for="kindSelect">🔁 물품 종류 변경</label>
+              <select id="kindSelect"><option value="">— 고른 물품 없음 —</option></select>
+            </div>
+            <div class="edit-palette" id="editPalette"></div>
+            <p class="edit-note">➕ 아래 물품을 누르면 연구소 가운데에 놓입니다. 끌어서 옮기고, 회전·종류 변경·삭제는 위 버튼으로. 바꾼 배치는 이 브라우저에 자동 저장돼 새로고침해도 그대로 남습니다.</p>
+          </div>
+          <p class="hint">👆 방 핀을 눌러 방 안의 비서를 만나 보세요 · 🛠️ 배치 편집으로 가구를 직접 옮길 수 있어요</p>
         </div>
       </section>
 
@@ -309,5 +331,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="config.js?v=1" defer></script>
   <script src="app.js?v=16" defer></script>
+  <script src="layout.js?v=1" defer></script>
 </body>
 </html>
