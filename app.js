@@ -1114,11 +1114,12 @@ end $$;`;
       { icon: '🖥️', title: '책상 2 · 레슨 자료석', desc: '모니터 2대 — 레슨 영상과 악보 PDF를 함께 확인' },
       { icon: '🎹', title: '피아노', desc: '업라이트 피아노 1대 — 화성·반주를 직접 짚어 보기' },
       { icon: '🎻', title: '바이올린 · 보면대', desc: '바이올린과 활, 악보를 걸어 두는 보면대' },
+      { icon: '🪑', title: '등받이 없는 스툴', desc: '보면대 옆·피아노 앞에 놓인 등받이 없는 원목 의자' },
     ];
     return `
       <figure class="room-scene">
-        <img src="assets/music-room.jpg?v=2" alt="음악교재연구방 — 듀얼모니터가 올라간 책상 2개, 피아노, 바이올린, 보면대" loading="lazy" />
-        <figcaption>🎼 음악교재연구방 — 투자연구소 옆 증축 · 듀얼모니터 책상 2개 · 피아노 1대 · 바이올린 · 보면대</figcaption>
+        <img src="assets/music-room.jpg?v=3" alt="음악교재연구방 — 듀얼모니터가 올라간 책상 2개, 피아노, 바이올린, 보면대, 등받이 없는 스툴" loading="lazy" />
+        <figcaption>🎼 음악교재연구방 — 투자연구소 옆 증축 · 듀얼모니터 책상 2개 · 피아노 1대 · 바이올린 · 보면대 · 등받이 없는 스툴</figcaption>
       </figure>
       <ul class="seat-grid">
         ${seats.map((s) => `
@@ -1130,7 +1131,7 @@ end $$;`;
             </div>
           </li>`).join('')}
       </ul>
-      <p class="lab-note">악보·교재 파일은 📎 자료실에서 내려받아 이 방에서 함께 봅니다. 책상 2석 모두 듀얼 모니터입니다.</p>`;
+      <p class="lab-note">악보·교재 파일은 📎 자료실에서 내려받아 이 방에서 함께 봅니다. 책상 2석 모두 듀얼 모니터이고, 피아노 앞과 보면대 옆에 등받이 없는 스툴이 있습니다.</p>`;
   }
 
   function openRoom(key) {
