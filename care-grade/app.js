@@ -272,7 +272,7 @@
     } else if (g1 && g2) {
       const dGrade = g2 - g1;
       if (dGrade > 0) {
-        html = `⚠️ <b>신고 ${g1}등급 → 실제 ${g2}등급</b> — 리스크 인원을 빼면 ${dGrade}등급 하락합니다. ` +
+        html = `⚠️ <b>신고 ${g1}등급 → 실제 ${g2}등급</b> — 리스크 인원을 빼면 <b>${dGrade}단계</b> 떨어집니다. ` +
           `인정 인원 ${fmt(claimCount, 2)}명 → <b>${fmt(realCount, 2)}명</b> (${fmt(claimCount - realCount, 2)}명분 소멸).`;
         const fee = numOf(state.bedFee);
         if (fee > 0) {
