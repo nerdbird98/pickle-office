@@ -281,8 +281,14 @@
           html += `<span class="money">가산율 ${GRADE_PCT[g1]}% → ${GRADE_PCT[g2]}% (${fmt(gapPct * 100, 0)}%p). 1인 1일 입원료 ${fee.toLocaleString()}원 기준 월 약 <b>${Math.round(money).toLocaleString()}원</b> 차이 — 소급 환수 시 분기 단위로 불어납니다.</span>`;
         }
       } else if (dGrade === 0) {
-        verdict.classList.add('ok');
-        html = `✅ 신고 ${g1}등급 = 실제 ${g2}등급 — 이번 명단에서는 등급 하락 요인이 없습니다. (인정 ${fmt(realCount, 2)}명 / ${fmt(ratio2, 2)}:1)`;
+        const lost = claimCount - realCount;
+        if (lost > 0.05) {
+          html = `⚠️ 등급은 <b>${g1}등급 그대로</b>지만 인정 인원이 ${fmt(claimCount, 2)}명 → <b>${fmt(realCount, 2)}명</b>으로 ${fmt(lost, 2)}명분 줄었습니다 ` +
+            `(이미 최저 등급이라 더 떨어질 곳은 없음). 다만 신고 인원·등급이 근거와 다르면 그 자체가 부당청구 환수 사유가 됩니다.`;
+        } else {
+          verdict.classList.add('ok');
+          html = `✅ 신고 ${g1}등급 = 실제 ${g2}등급 — 이번 명단에서는 등급 하락 요인이 없습니다. (인정 ${fmt(realCount, 2)}명 / ${fmt(ratio2, 2)}:1)`;
+        }
       } else {
         verdict.classList.add('ok');
         html = `✅ 실제 인정 등급이 ${g2}등급으로 더 높습니다 — 신고를 ${g2}등급 기준으로 다시 계산해 보세요.`;
