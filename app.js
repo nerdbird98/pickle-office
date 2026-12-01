@@ -23,8 +23,9 @@
     work: { name: '연구소', icon: '💻', desc: '각자 맡은 연구과제를 처리하는 방' },
     lounge: { name: '라운지', icon: '☕', desc: '잠깐 쉬며 근황을 나누는 방' },
     invest: { name: '투자연구소', icon: '📈', desc: '금융 차트와 응모·추첨 현황을 칠판에 붙여 두고 보는 방' },
+    music: { name: '음악교재연구방', icon: '🎼', desc: '듀얼모니터 책상 2개 · 피아노 · 바이올린 · 보면대가 있는 악보·교재 연구방' },
   };
-  const ROOM_ORDER = ['command', 'meeting', 'work', 'lounge', 'invest'];
+  const ROOM_ORDER = ['command', 'meeting', 'work', 'lounge', 'invest', 'music'];
 
   const STATUS = {
     working: { label: '작업 중', color: '#c9892c' },
@@ -1009,12 +1010,40 @@ end $$;`;
       <p class="lab-note">${boardFetched ? 'data/invest-board.json 에서 불러왔어요' : '기본값으로 표시 중 — data/invest-board.json 을 읽지 못했어요'}</p>`;
   }
 
+  /* =========================================================
+     음악교재연구방 — 방 안 구성 (듀얼모니터 책상 2개 · 피아노 · 바이올린 · 보면대)
+     ========================================================= */
+  function musicRoomHTML() {
+    const seats = [
+      { no: '1', icon: '🖥️', title: '책상 1 · 교재 편집석', desc: '모니터 2대 — 악보·교재 원고를 나란히 띄워 놓고 작업' },
+      { no: '2', icon: '🖥️', title: '책상 2 · 레슨 자료석', desc: '모니터 2대 — 레슨 영상과 악보 PDF를 함께 확인' },
+      { no: '3', icon: '🎹', title: '피아노', desc: '업라이트 피아노 1대 — 화성·반주를 직접 짚어 보기' },
+      { no: '4', icon: '🎻', title: '바이올린 · 보면대', desc: '바이올린과 활, 악보를 걸어 두는 보면대' },
+    ];
+    return `
+      <figure class="room-scene">
+        <img src="assets/music-room.jpg?v=1" alt="음악교재연구방 — 듀얼모니터가 올라간 책상 2개, 피아노, 바이올린, 보면대, 악보 책장" loading="lazy" />
+        <figcaption>🎼 음악교재연구방 — 듀얼모니터 책상 2개 · 피아노 1대 · 바이올린 · 보면대</figcaption>
+      </figure>
+      <ul class="seat-grid">
+        ${seats.map((s) => `
+          <li>
+            <span class="seat-no" aria-hidden="true">${s.icon}</span>
+            <div>
+              <b>${s.title}</b>
+              <p>${s.desc}</p>
+            </div>
+          </li>`).join('')}
+      </ul>
+      <p class="lab-note">악보·교재 파일은 📎 자료실에서 내려받아 이 방에서 함께 봅니다. 책상 2석 모두 듀얼 모니터입니다.</p>`;
+  }
+
   function openRoom(key) {
     const room = ROOMS[key];
     if (!room) return;
     openRoomKey = key;
     const card = $('#roomModal .modal-card');
-    if (card) card.classList.toggle('wide', key === 'invest');
+    if (card) card.classList.toggle('wide', key === 'invest' || key === 'music');
     const list = sortAgents(state.agents.filter((a) => a.room === key));
     const counts = Object.entries(STATUS)
       .map(([k, v]) => ({ v, n: list.filter((a) => a.status === k).length }))
@@ -1034,6 +1063,7 @@ end $$;`;
         <span class="chip">👥 <b>${list.length}</b>명</span>${counts}
       </div>
       ${key === 'invest' ? investBoardHTML() : ''}
+      ${key === 'music' ? musicRoomHTML() : ''}
       <div class="room-list">
         ${list.length ? list.map(agentCard).join('') : '<div class="empty">아직 이 방에 비서가 없어요.<br>아래 버튼으로 이 방에 참여해 보세요.</div>'}
       </div>

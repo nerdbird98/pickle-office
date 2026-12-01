@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Thomas 연구소" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <div class="app">
@@ -94,21 +94,25 @@
 
         <div class="card map-card">
           <div class="map" id="map">
-            <img src="assets/office-map.png?v=3" alt="Thomas 전용 클레이 오피스 디오라마 — 대회의실, 연구소장실, 연구소, 라운지, 투자연구소" />
-            <button class="pin" type="button" data-room="command" style="--x:58.5%;--y:43%">
+            <img src="assets/office-map.jpg?v=4" alt="Thomas 전용 클레이 오피스 디오라마 — 대회의실, 연구소장실, 연구소, 라운지, 투자연구소, 그리고 아래 별관에 음악교재연구방" />
+            <button class="pin" type="button" data-room="command" style="--x:58.5%;--y:22.7%">
               <span class="pin-dot"></span><span class="pin-name">🎯 연구소장실</span><em class="pin-count">0</em>
             </button>
-            <button class="pin" type="button" data-room="meeting" style="--x:20%;--y:53%">
+            <button class="pin" type="button" data-room="meeting" style="--x:20%;--y:28%">
               <span class="pin-dot"></span><span class="pin-name">🏛️ 대회의실</span><em class="pin-count">0</em>
             </button>
-            <button class="pin" type="button" data-room="work" style="--x:45.5%;--y:61%">
+            <button class="pin" type="button" data-room="work" style="--x:45.5%;--y:32.2%">
               <span class="pin-dot"></span><span class="pin-name">💻 연구소</span><em class="pin-count">0</em>
             </button>
-            <button class="pin" type="button" data-room="lounge" style="--x:86%;--y:86%">
+            <button class="pin" type="button" data-room="lounge" style="--x:86%;--y:45.4%">
               <span class="pin-dot"></span><span class="pin-name">☕ 라운지</span><em class="pin-count">0</em>
             </button>
-            <button class="pin" type="button" data-room="invest" style="--x:26%;--y:84%">
+            <button class="pin" type="button" data-room="invest" style="--x:26%;--y:44.3%">
               <span class="pin-dot"></span><span class="pin-name">📈 투자연구소</span><em class="pin-count">0</em>
+            </button>
+            <span class="map-wing" aria-hidden="true">🎼 별관</span>
+            <button class="pin pin--music" type="button" data-room="music" style="--x:50%;--y:79%">
+              <span class="pin-dot"></span><span class="pin-name">🎼 음악교재연구방</span><em class="pin-count">0</em>
             </button>
           </div>
           <p class="hint">👆 방 핀을 눌러 방 안의 비서를 만나 보세요</p>
@@ -286,6 +290,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="config.js?v=1" defer></script>
-  <script src="app.js?v=8" defer></script>
+  <script src="app.js?v=9" defer></script>
 </body>
 </html>
