@@ -95,6 +95,10 @@
       status = 'short';
       reasons.push('근무 실적 없음');
       fixes.push('근무일수·시간을 입력했는지 확인');
+    } else if (p.role === 'RN' && p.emp === 'part') {
+      status = 'part';
+      reasons.push(`단시간 계약 주 ${fmt(contract)}h — 월 ${fmt(judged)}h, 단시간 구간으로 인정`);
+      fixes.push('계약 시간을 주 40시간으로 올리면 1인 인정(0.1씩 상향)');
     } else if (judged < ctx.hours - 3) {
       status = 'short';
       reasons.push(`실근무 ${fmt(judged)}h — 기준 ${ctx.hours}h에 ${fmt(shortfall)}h 부족`);
@@ -207,6 +211,7 @@
     if (a.status === 'leave') { cls = 'ex'; label = '장기휴가 제외'; }
     else if (a.status === 'duty') { cls = 'bad'; label = '겸직 제외'; }
     else if (a.status === 'short') { cls = 'bad'; label = '시간 미달'; }
+    else if (a.status === 'part') { cls = 'part'; label = '단시간 인정'; }
     else if (a.status === 'near') { cls = 'near'; label = '경계'; }
     else { cls = 'ok'; label = '충족'; }
 
@@ -215,7 +220,7 @@
       <span class="st-reason">${fmt(a.judged)}h / ${ctxOf().hours}h · 주 ${fmt(a.weekly)}h</span>`;
 
     tr.classList.toggle('risk', cls === 'bad');
-    tr.classList.toggle('warn', cls === 'near');
+    tr.classList.toggle('warn', cls === 'near' || cls === 'part');
   }
 
   function renderResults() {
@@ -324,7 +329,7 @@
     rows.forEach(({ p, a }) => {
       if (a.status === 'ok' && !a.reasons.length) return;
       const level = (a.status === 'duty' || a.status === 'short' || a.status === 'leave') ? 'high'
-        : (a.status === 'near' ? 'mid' : 'low');
+        : (a.status === 'near' || a.status === 'part' ? 'mid' : 'low');
       const who = `${p.name || '(이름 없음)'} · ${p.role === 'RN' ? '간호사' : '간호조무사'}${p.emp === 'part' ? ' 단시간' : p.emp === 'temp' ? ' 기간제' : ''}`;
       const why = a.reasons.join(' / ') || '확인 필요';
       const fix = a.fixes[0] ? `<span class="fix">→ ${a.fixes[0]}</span>` : '';

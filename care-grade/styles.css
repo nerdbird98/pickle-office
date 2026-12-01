@@ -139,6 +139,7 @@ table { border-collapse: separate; border-spacing: 0; width: 100%; }
 .st.near { background: var(--amber-bg); color: var(--amber); }
 .st.bad { background: var(--red-bg); color: var(--red); }
 .st.ex { background: #eef1f4; color: #5c6b78; }
+.st.part { background: #eaf3fb; color: #1b5b8a; }
 .st-reason { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
 
 /* ---------- compare ---------- */
