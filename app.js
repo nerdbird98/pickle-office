@@ -230,6 +230,7 @@ end $$;`;
 
   /* ---------- 게시판 고정 공지(Pin) + 표·굵게 렌더링 ---------- */
   const PIN_TAG = '[📌 고정]';
+  const PIN_FOLD_KEY = 'pickleOffice.pinnedFold.v1';
   const TABLE_LINE = /^\s*\|.*\|\s*$/;
   const TABLE_SEP = /^\s*\|[\s:|-]*-[\s:|-]*\|\s*$/;
 
@@ -836,32 +837,27 @@ end $$;`;
       .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
     if (!pinned.length) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
+    const folded = readJSON(PIN_FOLD_KEY, []);
     box.innerHTML = pinned.map((m) => {
       const lines = stripPin(m.body).split(/\r?\n/);
       while (lines.length && lines[0].trim() === '') lines.shift();
       const title = lines.length ? lines.shift() : '고정 공지';
+      const closed = Array.isArray(folded) && folded.includes(m.id);
       return `
-        <article class="pinned-card" data-pin-id="${esc(m.id)}">
+        <article class="pinned-card${closed ? ' collapsed' : ''}" data-pin-id="${esc(m.id)}">
           <header class="pinned-head">
             <span class="pinned-tag">📌 고정 공지</span>
             <h2>${inlineHTML(title)}</h2>
             <div class="pinned-actions">
+              <button class="link" type="button" data-fold-pin="${esc(m.id)}" aria-expanded="${closed ? 'false' : 'true'}">${closed ? '펼치기' : '접기'}</button>
               <button class="link" type="button" data-copy-pin="${esc(m.id)}">복사</button>
               <button class="link danger" type="button" data-unpin-msg="${esc(m.id)}">고정 해제</button>
             </div>
           </header>
           <div class="pinned-body">${richHTML(lines.join('\n'))}</div>
-          <footer class="pinned-foot">${esc(m.author)} ${esc(m.handle || '')} · ${timeAgo(m.createdAt)} 갱신 · 아래 일반 글과 별도로 항상 맨 위에 남습니다</footer>
+          <footer class="pinned-foot">${esc(m.author)} ${esc(m.handle || '')} · ${timeAgo(m.createdAt)} 갱신 · 일반 글과 별도로 게시판 맨 위에 남습니다</footer>
         </article>`;
     }).join('');
-    syncTabsVar();
-  }
-
-  /* 탭 줄 높이에 맞춰 고정 공지의 sticky 위치를 잡습니다 */
-  function syncTabsVar() {
-    const tabs = $('.tabs');
-    if (!tabs) return;
-    document.documentElement.style.setProperty('--tabs-h', `${Math.round(tabs.getBoundingClientRect().height)}px`);
   }
 
   function renderTasks() {
@@ -1617,6 +1613,16 @@ end $$;`;
         return;
       }
 
+      const foldPin = e.target.closest('[data-fold-pin]');
+      if (foldPin) {
+        const id = foldPin.dataset.foldPin;
+        const folded = readJSON(PIN_FOLD_KEY, []);
+        const list = Array.isArray(folded) ? folded : [];
+        writeJSON(PIN_FOLD_KEY, list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+        renderPinned();
+        return;
+      }
+
       const delMsg = e.target.closest('[data-del-msg]');
       if (delMsg) {
         if (!confirm('이 회의 기록을 삭제할까요?')) return;
@@ -1681,9 +1687,6 @@ end $$;`;
       switchTab('map');
       openRoom(hash.slice(5));
     } else if (['map', 'meeting', 'tasks', 'docs', 'agents', 'memo'].includes(hash)) switchTab(hash);
-
-    window.addEventListener('resize', syncTabsVar);
-    window.addEventListener('load', syncTabsVar);
 
     const codeCfg = window.PICKLE_OFFICE_CONFIG || {};
     const saved = readJSON(CFG_KEY, null);

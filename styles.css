@@ -367,10 +367,7 @@ body.locked .toast{display:none}
 .msg-text a{color:#8a5a33}
 
 /* ---------- 게시판 고정 공지 (Pin) ---------- */
-.pinned-wrap{
-  position:sticky;top:calc(var(--tabs-h, 54px) + 6px);z-index:12;
-  margin-bottom:12px;
-}
+.pinned-wrap{position:relative;margin-bottom:12px}
 .pinned-card{
   background:linear-gradient(180deg,#fffcf5 0%, #fff8ec 100%);
   border:1px solid #ecd9ba;border-left:5px solid var(--amber);
@@ -384,6 +381,9 @@ body.locked .toast{display:none}
 }
 .pinned-head h2{flex:1 1 180px;min-width:0;font-size:16px;font-weight:800;letter-spacing:-.4px;line-height:1.35}
 .pinned-actions{display:flex;gap:8px;flex:0 0 auto;margin-left:auto}
+.pinned-card.collapsed .pinned-body,
+.pinned-card.collapsed .pinned-foot{display:none}
+.pinned-card.collapsed .pinned-head{padding-bottom:0;border-bottom:0}
 .pinned-body{font-size:13.5px;letter-spacing:-.2px;margin-top:2px}
 .pinned-body .rich-p{margin:6px 0;line-height:1.6;color:var(--ink-soft)}
 .pinned-body a, .msg-text a.nav-link{color:#8a5a33;font-weight:700;text-decoration:underline;text-underline-offset:2px}
