@@ -228,6 +228,95 @@ end $$;`;
     });
   }
 
+  /* ---------- 게시판 고정 공지(Pin) + 표·굵게 렌더링 ---------- */
+  const PIN_TAG = '[📌 고정]';
+  const TABLE_LINE = /^\s*\|.*\|\s*$/;
+  const TABLE_SEP = /^\s*\|[\s:|-]*-[\s:|-]*\|\s*$/;
+
+  function isPinned(m) {
+    return String((m && m.body) || '').trim().startsWith(PIN_TAG);
+  }
+  function stripPin(body) {
+    return String(body || '').replace(/^\s*\[📌\s*고정\]\s*/, '');
+  }
+
+  /* 이스케이프(esc)를 먼저 거친 뒤 **굵게** · `코드` · <br> 만 허용합니다 */
+  const MD_LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+
+  function inlineWrap(text) {
+    return String(text)
+      .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+
+  /* [텍스트](주소) → <a>. #tab-… / #room-… 은 연구소 안에서 바로 이동 */
+  function anchorHTML(label, href) {
+    const props = href.startsWith('#')
+      ? `href="${href}" class="nav-link"`
+      : (href.startsWith('pickle://')
+        ? `href="${href}" class="nav-link app-link"`
+        : `href="${href}" target="_blank" rel="noopener"`);
+    return `<a ${props}>${inlineWrap(label)}</a>`;
+  }
+
+  function inlineHTML(text) {
+    const held = [];
+    let rest = esc(text).replace(MD_LINK, (all, label, href) => {
+      held.push(anchorHTML(label, href));
+      return `\u0000${held.length - 1}\u0000`;
+    });
+    rest = linkify(rest).replace(/\u0000(\d+)\u0000/g, (all, n) => held[Number(n)] || '');
+    return inlineWrap(rest);
+  }
+  function plainCell(text) {
+    return String(text || '').replace(/\*\*/g, '').replace(/`/g, '')
+      .replace(/<br\s*\/?>/gi, ' ').trim();
+  }
+  function tableCells(line) {
+    return String(line).trim().replace(/^\|/, '').replace(/\|$/, '')
+      .split('|').map((c) => c.trim());
+  }
+  function tableHTML(lines) {
+    const head = tableCells(lines[0]);
+    const rows = lines.slice(2).map(tableCells);
+    const th = head.map((c) => `<th>${inlineHTML(c)}</th>`).join('');
+    const tb = rows.map((r) => `<tr>${head.map((h, i) =>
+      `<td data-label="${esc(plainCell(h))}">${inlineHTML(r[i] || '')}</td>`).join('')}</tr>`).join('');
+    return `<div class="md-table-wrap"><table class="md-table">`
+      + `<thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>`;
+  }
+
+  /* 마크다운 표(| … |) · 줄바꿈 · **굵게** 를 안전한 HTML로 바꿉니다 */
+  function richHTML(body) {
+    const lines = String(body || '').split(/\r?\n/);
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      if (TABLE_LINE.test(lines[i])) {
+        let j = i;
+        while (j < lines.length && TABLE_LINE.test(lines[j])) j++;
+        const block = lines.slice(i, j);
+        if (block.length >= 2 && TABLE_SEP.test(block[1])) {
+          out.push(tableHTML(block));
+          i = j;
+          continue;
+        }
+        out.push(`<p class="rich-p">${inlineHTML(lines[i])}</p>`);
+        i += 1;
+        continue;
+      }
+      const para = [];
+      while (i < lines.length && lines[i].trim() !== '' && !TABLE_LINE.test(lines[i])) {
+        para.push(lines[i]);
+        i += 1;
+      }
+      if (para.length) out.push(`<p class="rich-p">${para.map(inlineHTML).join('<br>')}</p>`);
+      else i += 1;
+    }
+    return out.join('');
+  }
+
   function readJSON(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -478,6 +567,29 @@ end $$;`;
     await refresh();
   }
 
+  async function updateMessageBody(id, body) {
+    if (mode === 'sb') {
+      const { error } = await sb.from('office_messages').update({ body }).eq('id', id);
+      if (error) throw error;
+    } else {
+      const db = localDB();
+      const found = db.messages.find((m) => m.id === id);
+      if (found) found.body = body;
+      writeJSON(LOCAL_KEY, db);
+    }
+    await refresh();
+  }
+
+  /* 고정/해제 — body 앞의 [📌 고정] 프리픽스만 바꿉니다(스키마 변경 없음) */
+  async function setPinned(id, on) {
+    const m = state.messages.find((x) => x.id === id);
+    if (!m) return;
+    const bare = stripPin(m.body);
+    const body = on ? `${PIN_TAG} ${bare}` : bare;
+    if (body === m.body) return;
+    await updateMessageBody(id, body);
+  }
+
   async function removeMessage(id) {
     if (mode === 'sb') {
       const { error } = await sb.from('office_messages').delete().eq('id', id);
@@ -685,9 +797,10 @@ end $$;`;
   }
 
   function renderMeeting() {
-    const list = state.messages
+    const all = state.messages
       .filter((m) => m.channel === 'meeting')
       .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    const list = all.filter((m) => !isPinned(m));
     const box = $('#meetingList');
     box.innerHTML = list.length
       ? list.map((m) => {
@@ -699,9 +812,10 @@ end $$;`;
               <div class="msg-meta">
                 <b>${esc(m.author)}</b><span>${esc(m.handle || '')}</span>
                 <time>${timeAgo(m.createdAt)}</time>
+                <button class="link" type="button" data-pin-msg="${esc(m.id)}" title="이 글을 게시판 맨 위에 고정합니다">📌 고정</button>
                 <button class="link danger" type="button" data-del-msg="${esc(m.id)}">삭제</button>
               </div>
-              <p class="msg-text">${linkify(esc(m.body))}</p>
+              <div class="msg-text">${richHTML(m.body)}</div>
             </div>
           </article>`;
       }).join('')
@@ -710,6 +824,44 @@ end $$;`;
     const av = $('#meetAvatar');
     av.innerHTML = avatarHTML(me);
     $('#meetAs').textContent = me ? `${me.name}${roJosa(me.name)} 남기기` : '비서를 먼저 등록해 주세요';
+    renderPinned();
+  }
+
+  /* ---------- 게시판 최상단 고정 공지 ---------- */
+  function renderPinned() {
+    const box = $('#pinnedNotice');
+    if (!box) return;
+    const pinned = state.messages
+      .filter((m) => m.channel === 'meeting' && isPinned(m))
+      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    if (!pinned.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = pinned.map((m) => {
+      const lines = stripPin(m.body).split(/\r?\n/);
+      while (lines.length && lines[0].trim() === '') lines.shift();
+      const title = lines.length ? lines.shift() : '고정 공지';
+      return `
+        <article class="pinned-card" data-pin-id="${esc(m.id)}">
+          <header class="pinned-head">
+            <span class="pinned-tag">📌 고정 공지</span>
+            <h2>${inlineHTML(title)}</h2>
+            <div class="pinned-actions">
+              <button class="link" type="button" data-copy-pin="${esc(m.id)}">복사</button>
+              <button class="link danger" type="button" data-unpin-msg="${esc(m.id)}">고정 해제</button>
+            </div>
+          </header>
+          <div class="pinned-body">${richHTML(lines.join('\n'))}</div>
+          <footer class="pinned-foot">${esc(m.author)} ${esc(m.handle || '')} · ${timeAgo(m.createdAt)} 갱신 · 아래 일반 글과 별도로 항상 맨 위에 남습니다</footer>
+        </article>`;
+    }).join('');
+    syncTabsVar();
+  }
+
+  /* 탭 줄 높이에 맞춰 고정 공지의 sticky 위치를 잡습니다 */
+  function syncTabsVar() {
+    const tabs = $('.tabs');
+    if (!tabs) return;
+    document.documentElement.style.setProperty('--tabs-h', `${Math.round(tabs.getBoundingClientRect().height)}px`);
   }
 
   function renderTasks() {
@@ -1429,6 +1581,42 @@ end $$;`;
         return;
       }
 
+      /* 표·본문의 [텍스트](주소) 링크 — #tab-… / #room-… 은 페이지 안에서 바로 이동 */
+      const navA = e.target.closest('a[href^="#tab-"], a[href^="#room-"]');
+      if (navA) {
+        e.preventDefault();
+        const href = navA.getAttribute('href');
+        if (href.startsWith('#tab-')) {
+          switchTab(href.slice(5));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          const roomKey = href.slice(6);
+          if (ROOMS[roomKey]) openRoom(roomKey);
+        }
+        return;
+      }
+
+      const pinMsg = e.target.closest('[data-pin-msg]');
+      if (pinMsg) {
+        try { await setPinned(pinMsg.dataset.pinMsg, true); toast('게시판 맨 위에 고정했어요'); }
+        catch (err) { toast(errMsg(err)); }
+        return;
+      }
+
+      const unpinMsg = e.target.closest('[data-unpin-msg]');
+      if (unpinMsg) {
+        try { await setPinned(unpinMsg.dataset.unpinMsg, false); toast('고정을 풀었어요 — 일반 글 목록으로 내려갑니다'); }
+        catch (err) { toast(errMsg(err)); }
+        return;
+      }
+
+      const copyPin = e.target.closest('[data-copy-pin]');
+      if (copyPin) {
+        const msg = state.messages.find((x) => x.id === copyPin.dataset.copyPin);
+        if (msg) copyText(msg.body, '공지 내용을 복사했어요');
+        return;
+      }
+
       const delMsg = e.target.closest('[data-del-msg]');
       if (delMsg) {
         if (!confirm('이 회의 기록을 삭제할까요?')) return;
@@ -1488,7 +1676,14 @@ end $$;`;
     loadDocs();
 
     const hash = (location.hash || '').replace('#', '');
-    if (['map', 'meeting', 'tasks', 'docs', 'agents', 'memo'].includes(hash)) switchTab(hash);
+    if (hash.startsWith('tab-')) switchTab(hash.slice(4));
+    else if (hash.startsWith('room-') && ROOMS[hash.slice(5)]) {
+      switchTab('map');
+      openRoom(hash.slice(5));
+    } else if (['map', 'meeting', 'tasks', 'docs', 'agents', 'memo'].includes(hash)) switchTab(hash);
+
+    window.addEventListener('resize', syncTabsVar);
+    window.addEventListener('load', syncTabsVar);
 
     const codeCfg = window.PICKLE_OFFICE_CONFIG || {};
     const saved = readJSON(CFG_KEY, null);

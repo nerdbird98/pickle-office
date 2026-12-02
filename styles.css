@@ -366,6 +366,46 @@ body.locked .toast{display:none}
 .msg-text{font-size:14px;letter-spacing:-.2px;white-space:pre-wrap;word-break:break-word;margin-top:4px}
 .msg-text a{color:#8a5a33}
 
+/* ---------- 게시판 고정 공지 (Pin) ---------- */
+.pinned-wrap{
+  position:sticky;top:calc(var(--tabs-h, 54px) + 6px);z-index:12;
+  margin-bottom:12px;
+}
+.pinned-card{
+  background:linear-gradient(180deg,#fffcf5 0%, #fff8ec 100%);
+  border:1px solid #ecd9ba;border-left:5px solid var(--amber);
+  border-radius:var(--r-lg);box-shadow:0 10px 24px rgba(124,88,52,.14);
+  padding:12px 15px 10px;margin-bottom:10px;
+}
+.pinned-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.pinned-tag{
+  flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.2px;color:#8a5a33;
+  background:#f6e7c9;border:1px solid #e8d3ac;border-radius:999px;padding:3px 9px;margin-top:2px;
+}
+.pinned-head h2{flex:1 1 180px;min-width:0;font-size:16px;font-weight:800;letter-spacing:-.4px;line-height:1.35}
+.pinned-actions{display:flex;gap:8px;flex:0 0 auto;margin-left:auto}
+.pinned-body{font-size:13.5px;letter-spacing:-.2px;margin-top:2px}
+.pinned-body .rich-p{margin:6px 0;line-height:1.6;color:var(--ink-soft)}
+.pinned-body a, .msg-text a.nav-link{color:#8a5a33;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.pinned-body a:hover{color:var(--wood-2)}
+.pinned-foot{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted)}
+
+/* ---------- 마크다운 표 ---------- */
+.md-table-wrap{
+  margin:8px 0;border:1px solid var(--line);border-radius:14px;
+  overflow-x:auto;background:#fffdf9;-webkit-overflow-scrolling:touch;
+}
+.md-table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.55}
+.md-table th{
+  background:var(--cream);color:#7a5a3a;text-align:left;white-space:nowrap;
+  font-size:12px;font-weight:800;letter-spacing:-.1px;padding:9px 11px;
+  border-bottom:1px solid var(--line);
+}
+.md-table td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top;word-break:keep-all}
+.md-table tbody tr:last-child td{border-bottom:0}
+.md-table td strong{color:var(--wood-2);font-weight:800}
+.md-table td a{margin:0 1px}
+
 .link{
   border:0;background:none;color:#a1794c;font-size:12px;font-weight:700;
   padding:0 2px;text-decoration:underline;text-underline-offset:2px;
@@ -656,6 +696,25 @@ code{background:#f2e6d3;border-radius:6px;padding:1px 5px;font-size:.92em}
   .note-grid{grid-template-columns:1fr 1fr}
   .note{padding:12px 12px 10px;min-height:96px}
   .note p{font-size:12.5px}
+}
+@media (max-width:640px){
+  /* 고정 공지 — 모바일에서는 표를 카드형으로 풀어 가로 스크롤 없이 보여 줍니다 */
+  .pinned-wrap{position:static;margin-bottom:10px}
+  .pinned-card{padding:10px 12px 8px;border-radius:19px;border-left-width:4px}
+  .pinned-head h2{font-size:14.5px}
+  .pinned-tag{font-size:10px;padding:2px 7px}
+  .pinned-body{font-size:13px}
+  .md-table-wrap{margin:6px 0;border:0;background:none;border-radius:0;overflow:visible}
+  .md-table{display:block}
+  .md-table thead{display:none}
+  .md-table tbody{display:block}
+  .md-table tr{display:block;padding:9px 0;border-top:1px dashed var(--line)}
+  .md-table tbody tr:first-child{border-top:0;padding-top:2px}
+  .md-table td{display:block;border:0;padding:3px 0}
+  .md-table td::before{
+    content:attr(data-label);display:block;font-size:10.5px;font-weight:800;
+    color:#a08a6f;letter-spacing:.3px;margin-bottom:1px;
+  }
 }
 @media (max-width:380px){
   .tabs{grid-template-columns:repeat(2,1fr)}
