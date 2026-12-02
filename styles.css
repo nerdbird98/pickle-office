@@ -371,10 +371,10 @@ body.locked .toast{display:none}
 .pinned-card{
   background:linear-gradient(180deg,#fffcf5 0%, #fff8ec 100%);
   border:1px solid #ecd9ba;border-left:5px solid var(--amber);
-  border-radius:var(--r-lg);box-shadow:0 10px 24px rgba(124,88,52,.14);
+  border-radius:16px;box-shadow:0 10px 24px rgba(124,88,52,.14);
   padding:12px 15px 10px;margin-bottom:10px;
 }
-.pinned-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.pinned-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;padding:0 4px 8px 0;border-bottom:1px solid var(--line)}
 .pinned-tag{
   flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.2px;color:#8a5a33;
   background:#f6e7c9;border:1px solid #e8d3ac;border-radius:999px;padding:3px 9px;margin-top:2px;
