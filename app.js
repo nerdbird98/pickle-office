@@ -56,7 +56,7 @@
      실제 내용은 data/invest-board.json 에 있고, 그 파일을 못 읽으면
      아래 기본값으로 보여 줍니다. 매주 추첨 결과는 JSON만 고치면 됩니다.
      ========================================================= */
-  const INVEST_BOARD_URL = 'data/invest-board.json?v=1';
+  const INVEST_BOARD_URL = 'data/invest-board.json?v=2';
   const INVEST_BOARD_BASE = {
     events: {
       title: '이벤트 응모 현황',
@@ -1176,6 +1176,8 @@ end $$;`;
     else if (tail === 5) rank = '3등';
     else if (tail === 4) rank = '4등';
     else if (tail === 3) rank = '5등';
+    else if (tail === 2) rank = '6등';
+    else if (tail === 1) rank = '7등';
     return { rank, tail };
   }
 
