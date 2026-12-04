@@ -795,6 +795,88 @@ end $$;`;
       pin.setAttribute('aria-label', `${ROOMS[key].name} 열기 — 비서 ${list.length}명`);
     });
     $('#joinBtn').textContent = me ? '✏️ 내 비서 정보' : '＋ 비서 참여';
+    syncRoamingAgents();
+  }
+
+  /* ---------- 돌아다니는 비서 아바타 ---------- */
+  const ROOM_SPOTS = {
+    command: [{ x: 58, y: 31 }, { x: 63, y: 34 }, { x: 66, y: 29 }, { x: 55, y: 27 }],
+    meeting: [{ x: 31, y: 45 }, { x: 39, y: 40 }, { x: 28, y: 39 }, { x: 35, y: 44 }],
+    invest:  [{ x: 21, y: 57 }, { x: 26, y: 53 }, { x: 17, y: 52 }, { x: 24, y: 61 }],
+    music:   [{ x: 22, y: 78 }, { x: 31, y: 75 }, { x: 16, y: 76 }, { x: 28, y: 82 }],
+    work:    [{ x: 48, y: 55 }, { x: 58, y: 58 }, { x: 52, y: 47 }, { x: 64, y: 51 }],
+    lounge:  [{ x: 78, y: 59 }, { x: 84, y: 63 }, { x: 80, y: 52 }, { x: 74, y: 55 }],
+  };
+  const roamingState = new Map();
+  let roamingTimer = null;
+
+  function syncRoamingAgents() {
+    const layer = $('#roamingLayer');
+    if (!layer) return;
+    const ids = new Set(state.agents.map((a) => a.id));
+    layer.querySelectorAll('.roaming-agent').forEach((el) => {
+      if (!ids.has(el.dataset.id)) {
+        el.remove();
+        roamingState.delete(el.dataset.id);
+      }
+    });
+    state.agents.forEach((a, idx) => {
+      const spots = ROOM_SPOTS[a.room] || ROOM_SPOTS.work;
+      let st = roamingState.get(a.id);
+      if (!st || st.room !== a.room) {
+        const spot = spots[idx % spots.length];
+        st = { room: a.room, x: spot.x, y: spot.y, spotIdx: idx % spots.length };
+        roamingState.set(a.id, st);
+      }
+      let el = layer.querySelector(`.roaming-agent[data-id="${CSS.escape(a.id)}"]`);
+      if (!el) {
+        el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'roaming-agent';
+        el.dataset.id = a.id;
+        el.addEventListener('click', () => openRoom(st.room));
+        layer.appendChild(el);
+      }
+      const stColor = (STATUS[a.status] || STATUS.waiting).color;
+      const bubbleText = a.task || (STATUS[a.status] || STATUS.waiting).label;
+      el.style.left = st.x + '%';
+      el.style.top = st.y + '%';
+      el.style.zIndex = Math.round(st.y);
+      el.innerHTML = `
+        <span class="roaming-bubble">${esc(bubbleText)}</span>
+        <span class="roaming-body">${avatarHTML(a)}</span>
+        <span class="roaming-tag"><span class="roaming-dot" style="background:${stColor}"></span>${esc(a.name)}</span>
+      `;
+    });
+    if (!roamingTimer && state.agents.length) {
+      roamingTimer = setInterval(stepRoamingAgents, 3600);
+    }
+  }
+
+  function stepRoamingAgents() {
+    const layer = $('#roamingLayer');
+    if (!layer || document.hidden) return;
+    state.agents.forEach((a) => {
+      const el = layer.querySelector(`.roaming-agent[data-id="${CSS.escape(a.id)}"]`);
+      const st = roamingState.get(a.id);
+      if (!el || !st) return;
+      const spots = ROOM_SPOTS[a.room] || ROOM_SPOTS.work;
+      const nextIdx = (st.spotIdx + 1 + Math.floor(Math.random() * (spots.length - 1))) % spots.length;
+      const next = spots[nextIdx];
+      el.classList.toggle('flip', next.x < st.x);
+      el.classList.add('walking');
+      if (Math.random() < 0.35) {
+        el.classList.add('talking');
+        setTimeout(() => el.classList.remove('talking'), 2600);
+      }
+      st.x = next.x;
+      st.y = next.y;
+      st.spotIdx = nextIdx;
+      el.style.left = next.x + '%';
+      el.style.top = next.y + '%';
+      el.style.zIndex = Math.round(next.y);
+      setTimeout(() => el.classList.remove('walking'), 2500);
+    });
   }
 
   function renderMeeting() {
