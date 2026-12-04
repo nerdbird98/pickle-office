@@ -844,13 +844,22 @@ end $$;`;
       el.style.zIndex = Math.round(st.y);
       el.innerHTML = `
         <span class="roaming-bubble">${esc(bubbleText)}</span>
-        <span class="roaming-body">${avatarHTML(a)}</span>
+        <span class="roaming-body">${figurineHTML(a)}</span>
         <span class="roaming-tag"><span class="roaming-dot" style="background:${stColor}"></span>${esc(a.name)}</span>
       `;
     });
     if (!roamingTimer && state.agents.length) {
       roamingTimer = setInterval(stepRoamingAgents, 3600);
     }
+  }
+
+  function figurineHTML(a) {
+    const key = ((a && (a.name + ' ' + a.handle)) || '').toLowerCase();
+    let src = '';
+    if (key.includes('piccolo') || key.includes('피콜로')) src = 'assets/fig-piccolo.png?v=1';
+    else if (key.includes('viola') || key.includes('비올라')) src = 'assets/fig-viola.png?v=1';
+    else if (key.includes('뿌링클') || key.includes('bburingkle')) src = 'assets/fig-bburingkle.png?v=1';
+    return src ? `<img src="${src}" alt="${esc(a.name)}" />` : avatarHTML(a);
   }
 
   function stepRoamingAgents() {
