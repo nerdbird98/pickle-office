@@ -143,3 +143,34 @@
   .door-plate::before,.door-plate::after{width:1.8px;height:1.8px;left:1.5px}
   .door-plate::after{left:auto;right:1.5px}
 }
+
+/* ---- 대회의실 벽 입체 액자 ---- */
+.wall-frame{
+  position:absolute;
+  left:32.8%;top:22.2%;
+  z-index:2;
+  pointer-events:none;
+  padding:5px 9px;
+  border-radius:3px;
+  background:linear-gradient(180deg,#fdf8ec 0%,#f2e6ce 100%);
+  border:3.2px solid #754a24;
+  outline:1px solid #d4aa5a;
+  outline-offset:-2.5px;
+  box-shadow:
+    -2px 4px 6px rgba(45,25,10,.36),
+    inset 0 1px 2px rgba(90,55,25,.28),
+    inset 0 0 0 1px rgba(212,170,90,.4);
+  color:#3c2612;
+  font-family:"Georgia","Times New Roman",serif;
+  font-style:italic;
+  font-size:clamp(6.2px,1.02vw,9.2px);
+  font-weight:700;
+  line-height:1.25;
+  text-align:center;
+  white-space:nowrap;
+  text-shadow:0 .5px 0 rgba(255,255,255,.7);
+  transform:translate(-50%,-50%) perspective(280px) rotateY(18deg) skewY(-25deg);
+}
+@media (max-width:520px){
+  .wall-frame{padding:2.5px 5px;border-width:2px;font-size:4.8px}
+}
